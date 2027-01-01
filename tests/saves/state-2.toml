@@ -1,0 +1,407 @@
+schema_version = 1
+application = """
+version = 2
+store = 0
+with_cars = true
+last_finish = 1200000000000
+
+[[lots]]
+article = "body"
+machine = 0
+planned = 2
+made = 1
+
+[[lots]]
+article = "shaft"
+machine = 1
+planned = 4
+made = 0
+
+[[lots]]
+article = "wheel"
+machine = 2
+planned = 4
+made = 0
+
+[[lots]]
+article = "chassis"
+machine = 3
+planned = 1
+made = 1
+
+[[lots]]
+article = "top"
+machine = 4
+planned = 2
+made = 0
+
+[[lots]]
+article = "car"
+machine = 5
+planned = 1
+made = 0
+"""
+
+[[resources]]
+id = 0
+key = "noel:bench"
+unit = "station"
+
+[[resources]]
+id = 1
+key = "noel:car"
+unit = "piece"
+
+[[resources]]
+id = 2
+key = "noel:chassis"
+unit = "piece"
+
+[[resources]]
+id = 3
+key = "noel:lathe"
+unit = "station"
+
+[[resources]]
+id = 4
+key = "noel:saw"
+unit = "station"
+
+[[resources]]
+id = 5
+key = "noel:shaft"
+unit = "piece"
+
+[[resources]]
+id = 6
+key = "noel:top"
+unit = "piece"
+
+[[resources]]
+id = 7
+key = "noel:top_body"
+unit = "piece"
+
+[[resources]]
+id = 8
+key = "noel:wheel"
+unit = "piece"
+
+[[resources]]
+id = 9
+key = "noel:wood"
+unit = "block"
+
+[engine]
+now = 1500000000000
+step_size = 60000000000
+paused = false
+numerator = 1
+denominator = 1
+remainder = 0
+changed = false
+next_sequence = 0
+next_appointment = 0
+appointments = []
+systems = []
+agenda = []
+
+[engine.stores]
+inventories = 1
+next_reservation = 3
+
+[[engine.stores.slots]]
+inventory = 0
+resource = 0
+capacity = 2
+total = 1
+
+[[engine.stores.slots]]
+inventory = 0
+resource = 1
+capacity = 18446744073709551615
+total = 0
+
+[[engine.stores.slots]]
+inventory = 0
+resource = 2
+capacity = 18446744073709551615
+total = 1
+
+[[engine.stores.slots]]
+inventory = 0
+resource = 3
+capacity = 2
+total = 1
+
+[[engine.stores.slots]]
+inventory = 0
+resource = 4
+capacity = 2
+total = 1
+
+[[engine.stores.slots]]
+inventory = 0
+resource = 5
+capacity = 18446744073709551615
+total = 0
+
+[[engine.stores.slots]]
+inventory = 0
+resource = 6
+capacity = 18446744073709551615
+total = 0
+
+[[engine.stores.slots]]
+inventory = 0
+resource = 7
+capacity = 18446744073709551615
+total = 1
+
+[[engine.stores.slots]]
+inventory = 0
+resource = 8
+capacity = 18446744073709551615
+total = 0
+
+[[engine.stores.slots]]
+inventory = 0
+resource = 9
+capacity = 18446744073709551615
+total = 10
+
+[[engine.stores.reservations]]
+id = 2
+
+[[engine.stores.reservations.inputs]]
+inventory = 0
+resource = 3
+amount = 1
+
+[[engine.stores.reservations.inputs]]
+inventory = 0
+resource = 9
+amount = 2
+
+[[engine.stores.reservations.outputs]]
+inventory = 0
+resource = 3
+amount = 1
+
+[[engine.stores.reservations.outputs]]
+inventory = 0
+resource = 7
+amount = 1
+
+[engine.factory]
+energy_done = 0
+
+[[engine.factory.machines]]
+duration = 1200000000000
+power = 0
+enabled = true
+remaining = 0
+
+[[engine.factory.machines.inputs]]
+inventory = 0
+resource = 3
+amount = 1
+
+[[engine.factory.machines.inputs]]
+inventory = 0
+resource = 9
+amount = 2
+
+[[engine.factory.machines.outputs]]
+inventory = 0
+resource = 3
+amount = 1
+
+[[engine.factory.machines.outputs]]
+inventory = 0
+resource = 7
+amount = 1
+
+[engine.factory.machines.job]
+since = 1200000000000
+reservation = 2
+
+[[engine.factory.machines]]
+duration = 600000000000
+power = 0
+enabled = true
+remaining = 4
+
+[[engine.factory.machines.inputs]]
+inventory = 0
+resource = 3
+amount = 1
+
+[[engine.factory.machines.inputs]]
+inventory = 0
+resource = 9
+amount = 1
+
+[[engine.factory.machines.outputs]]
+inventory = 0
+resource = 3
+amount = 1
+
+[[engine.factory.machines.outputs]]
+inventory = 0
+resource = 5
+amount = 1
+
+[engine.factory.machines.blocked.Stores.NotEnoughStock]
+free = 0
+
+[engine.factory.machines.blocked.Stores.NotEnoughStock.needed]
+inventory = 0
+resource = 3
+amount = 1
+
+[[engine.factory.machines]]
+duration = 600000000000
+power = 0
+enabled = true
+remaining = 4
+
+[[engine.factory.machines.inputs]]
+inventory = 0
+resource = 3
+amount = 1
+
+[[engine.factory.machines.inputs]]
+inventory = 0
+resource = 9
+amount = 1
+
+[[engine.factory.machines.outputs]]
+inventory = 0
+resource = 3
+amount = 1
+
+[[engine.factory.machines.outputs]]
+inventory = 0
+resource = 8
+amount = 1
+
+[engine.factory.machines.blocked.Stores.NotEnoughStock]
+free = 0
+
+[engine.factory.machines.blocked.Stores.NotEnoughStock.needed]
+inventory = 0
+resource = 3
+amount = 1
+
+[[engine.factory.machines]]
+duration = 1200000000000
+power = 0
+enabled = true
+remaining = 0
+
+[[engine.factory.machines.inputs]]
+inventory = 0
+resource = 4
+amount = 1
+
+[[engine.factory.machines.inputs]]
+inventory = 0
+resource = 9
+amount = 3
+
+[[engine.factory.machines.outputs]]
+inventory = 0
+resource = 4
+amount = 1
+
+[[engine.factory.machines.outputs]]
+inventory = 0
+resource = 2
+amount = 1
+
+[[engine.factory.machines]]
+duration = 600000000000
+power = 0
+enabled = true
+remaining = 2
+
+[[engine.factory.machines.inputs]]
+inventory = 0
+resource = 0
+amount = 1
+
+[[engine.factory.machines.inputs]]
+inventory = 0
+resource = 7
+amount = 1
+
+[[engine.factory.machines.inputs]]
+inventory = 0
+resource = 5
+amount = 1
+
+[[engine.factory.machines.outputs]]
+inventory = 0
+resource = 0
+amount = 1
+
+[[engine.factory.machines.outputs]]
+inventory = 0
+resource = 6
+amount = 1
+
+[engine.factory.machines.blocked.Stores.NotEnoughStock]
+free = 0
+
+[engine.factory.machines.blocked.Stores.NotEnoughStock.needed]
+inventory = 0
+resource = 5
+amount = 1
+
+[[engine.factory.machines]]
+duration = 1200000000000
+power = 0
+enabled = true
+remaining = 1
+
+[[engine.factory.machines.inputs]]
+inventory = 0
+resource = 0
+amount = 1
+
+[[engine.factory.machines.inputs]]
+inventory = 0
+resource = 2
+amount = 1
+
+[[engine.factory.machines.inputs]]
+inventory = 0
+resource = 8
+amount = 4
+
+[[engine.factory.machines.inputs]]
+inventory = 0
+resource = 5
+amount = 2
+
+[[engine.factory.machines.outputs]]
+inventory = 0
+resource = 0
+amount = 1
+
+[[engine.factory.machines.outputs]]
+inventory = 0
+resource = 1
+amount = 1
+
+[engine.factory.machines.blocked.Stores.NotEnoughStock]
+free = 0
+
+[engine.factory.machines.blocked.Stores.NotEnoughStock.needed]
+inventory = 0
+resource = 5
+amount = 2
+
+[end]
+complete = true

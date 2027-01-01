@@ -10,7 +10,7 @@ De la liste ci-dessous, sont livrés la réservation de A1 et les cycles de fabr
 
 Après clôture, submit exige une date future. Le rappel d’avance collecte les faits sans réentrer dans le moteur. Pour une observation à la minute, enregistrer une période de 60 secondes. Les fins de cycle seront des rendez-vous ponctuels du moteur industriel. Utiliser une seule horloge, même pour la tournée.
 
-**Ordre de fabrication.** Chaque lot du joueur est une machine du moteur, limitée par `set_cycles`. Le moteur sert les machines dans l’ordre de leur ajout : un poste libre prend le premier lot qui a ses pièces, et un lot qui attend laisse passer les suivants.
+**Ordre de fabrication.** Chaque lot du joueur est une machine du moteur, limitée par `set_cycles`. Le moteur sert les machines dans l’ordre de leur ajout : un poste libre prend le premier lot qui a ses pièces, et un lot qui attend laisse passer les suivants. En cours de partie, `Game::swap_lots` envoie une commande datée `SetPriority` par lot : la priorité devient le rang, et la pièce en cours se termine.
 
 **Fenêtre.** `Game::play` avance avec `Engine::drive` et `set_speed`. La pause reste dans la fenêtre, qui cesse d’appeler `play` : la pause du moteur serait sauvegardée avec la partie et bloquerait sa reprise en ligne de commande. Le jeu compte lui-même les pièces faites, car l’API ne donne pas les cycles restants d’une machine.
 
@@ -18,10 +18,9 @@ Après clôture, submit exige une date future. Le rappel d’avance collecte les
 
 ## Manques constatés avec le second jouet
 
-Constats faits avec le guide et l’index de l’API, à la révision `7627fc4`.
+Constats faits avec le guide et l’index de l’API, à la révision `7627fc4`, revus à la révision `c4bea72`.
 
 - **Besoins nets (A2).** `src/requirements.rs` les calcule dans le jeu, à partir des recettes du catalogue, pour une liste fixe d’articles. Calcul provisoire : à supprimer dès que le moteur le fournit. Les tests le comparent à la simulation et à un calcul séparé.
-- **Changer l’ordre en cours de partie.** L’ordre des machines est fixé à leur ajout, et `set_cycles` n’est pas une commande datée. Il faudrait une commande datée qui change la priorité ou le nombre de cycles d’une machine, pour qu’une partie rejouée donne le même résultat. Impact : files d’attente des raffineries et des ateliers pressurisés. Essai : deux lots en attente, échangés à mi-cycle ; le cycle en cours finit, puis l’autre lot commence.
 - **Garder des pièces pour un lot (A1).** Un lot ne réserve ses pièces qu’au départ de son cycle. Une toupie peut donc prendre les axes qu’une voiture attend, et la scie, libre au départ, prend du bois pour un châssis même si les toupies sont en tête de l’ordre. Le cas « Concurrence » de la [première année](premiere-annee.md) demande le contraire pour les axes. Il faudrait qu’une machine bloquée puisse garder les pièces déjà libres.
 - **Nombre de postes.** Le catalogue décrit les postes, pas leur nombre au départ : un tour, une scie et un établi restent écrits dans `src/workshop.rs`, en attendant les scénarios.
 

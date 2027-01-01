@@ -13,7 +13,7 @@ publish = false
 # (RUSTSEC-2026-0370 à 0372). À remettre dès que la vérification des failles passe.
 eframe = { version = "0.38", default-features = false, features = ["default_fonts", "glow", "wayland", "x11"] }
 objectif-noel = { path = ".." }
-simwright = { git = "https://github.com/clacharm/simwright", rev = "205534217767b57d237f6bf0bcbd956996a0d46f" }
+simwright = { git = "https://github.com/clacharm/simwright", rev = "c4bea72f6c3fee7e40e9902a4370baa515891d75" }
 
 [lints]
 workspace = true

@@ -17,7 +17,7 @@ Diriger l'atelier du pôle Nord et décider quoi fabriquer avant l'arrivée des 
 
 ## Où il en est
 
-**Fait** : calcul des besoins pour une commande de toupies et de petites voitures, atelier simulé par le moteur (option `--run`), ordre de fabrication choisi par le joueur (option `--order`), pause, sauvegarde et reprise (options `--until`, `--save`, `--resume`), petite fenêtre qui montre et pilote l'atelier (`window/`), recettes dans `content/`, spécifications de la première campagne, textes en français et en anglais.
+**Fait** : calcul des besoins pour une commande de toupies et de petites voitures, atelier simulé par le moteur (option `--run`), ordre de fabrication choisi par le joueur (option `--order`, et en cours de partie dans la fenêtre), pause, sauvegarde et reprise (options `--until`, `--save`, `--resume`), petite fenêtre qui montre et pilote l'atelier (`window/`), recettes dans `content/`, spécifications de la première campagne, textes en français et en anglais.
 
 **Reste à faire** : la simulation avec le moteur et la première année jouable, décrite dans [la première année](premiere-annee.md).
 
@@ -45,7 +45,7 @@ Dépôt public : [clacharm/objectif-noel](https://github.com/clacharm/objectif-n
 ## Points à surveiller
 
 - Le titre est provisoire.
-- L'ordre de fabrication se choisit avant le départ, pas encore en cours de partie : voir [les manques du moteur](moteur.md).
+- L'ordre ne réserve pas de pièces : un lot moins prioritaire peut prendre celles qu'un autre attend. Voir [les manques du moteur](moteur.md).
 - La fenêtre ne prend pas encore en charge les lecteurs d'écran : l'option d'egui amène sous Linux des paquets abandonnés.
 - L'atelier tourne jour et nuit : les lutins ne sont pas encore simulés.
 - La branche `main` est protégée : pull request et CI verte obligatoires.

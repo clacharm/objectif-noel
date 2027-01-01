@@ -45,6 +45,8 @@ enum Action {
     End,
     Save,
     Load,
+    /// Échange deux lots pendant la partie.
+    Swap(usize, usize),
 }
 
 /// La fenêtre et la partie qu'elle montre.
@@ -147,6 +149,11 @@ impl App {
             }
             Action::Save => self.save(),
             Action::Load => self.load(),
+            Action::Swap(first, second) => {
+                if let Some(game) = &mut self.game {
+                    game.swap_lots(first, second);
+                }
+            }
         }
     }
 
@@ -229,6 +236,7 @@ impl App {
                 egui::ScrollArea::vertical().show(ui, |ui| {
                     if self.game.is_some() {
                         self.stock(ui);
+                        self.order_in_play(ui, &mut action);
                     } else {
                         self.preparation(ui, &mut action);
                     }
@@ -366,6 +374,52 @@ impl App {
         if let Some((rank, edit)) = change {
             self.setup.edit(rank, edit);
         }
+    }
+
+    /// Pendant la partie : les lots qui restent, encore à déplacer.
+    fn order_in_play(&self, ui: &mut Ui, action: &mut Option<Action>) {
+        let Some(game) = self.game.as_ref().filter(|game| game.in_progress()) else {
+            return;
+        };
+        // Une erreur de contenu est déjà affichée au centre.
+        let lots = game.lots(&self.catalog).unwrap_or_default();
+        let left: Vec<_> = lots
+            .iter()
+            .enumerate()
+            .filter(|(_, lot)| lot.progress != Progress::Done)
+            .collect();
+        ui.add_space(12.0);
+        ui.heading(self.say("window.lots"));
+        ui.small(self.say("window.lots_in_play"));
+        ui.add_space(4.0);
+        Grid::new("lots in play")
+            .num_columns(4)
+            .min_col_width(0.0)
+            .striped(true)
+            .show(ui, |ui| {
+                for (row, &(rank, lot)) in left.iter().enumerate() {
+                    ui.label(format!("{}.", row + 1));
+                    ui.label(format!(
+                        "{}/{} × {}",
+                        lot.made,
+                        lot.planned,
+                        self.say(lot.article.key())
+                    ));
+                    let above = row.checked_sub(1).and_then(|row| left.get(row));
+                    for (neighbour, text, help) in
+                        [(above, "▲", "window.up"), (left.get(row + 1), "▼", "window.down")]
+                    {
+                        let button = egui::Button::new(RichText::new(text).monospace());
+                        let button = ui.add_enabled(neighbour.is_some(), button);
+                        if button.on_hover_text(self.say(help)).clicked()
+                            && let Some(&(other, _)) = neighbour
+                        {
+                            *action = Some(Action::Swap(rank, other));
+                        }
+                    }
+                    ui.end_row();
+                }
+            });
     }
 
     fn stock(&self, ui: &mut Ui) {

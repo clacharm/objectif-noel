@@ -159,3 +159,26 @@ fn a_game_is_saved_and_loaded() {
     screen.click("Load", 0);
     assert!(screen.shows("/missing/game.toml:"));
 }
+
+#[test]
+fn lots_are_moved_during_the_game() {
+    let mut screen = Screen::open("fr");
+    screen.click("Lancer l’atelier", 0);
+    screen.frames(Duration::from_secs(1));
+    let height = |screen: &Screen, wanted: &str| {
+        let found = screen.texts.iter().find(|(text, _)| text == wanted);
+        found.unwrap().1.y
+    };
+    assert!(height(&screen, "0/3 × corps") < height(&screen, "0/5 × axes"));
+    screen.click("▼", 0);
+    assert!(height(&screen, "0/3 × corps") > height(&screen, "0/5 × axes"));
+    // Le premier corps finit à 20 minutes, puis le tour passe aux axes : deux à 40 minutes.
+    screen.frames(Duration::from_millis(1700));
+    assert!(
+        screen.shows("1/3 × corps") && screen.shows("2/5 × axes"),
+        "{:?}",
+        screen.texts
+    );
+    screen.click("Aller à la fin", 0);
+    assert!(screen.shows("Commande finie en") && !screen.shows("▼"));
+}

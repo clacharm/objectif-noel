@@ -91,7 +91,7 @@ The second command ends with the same result as a game that never stopped. A sav
 cargo run --locked -p objectif-noel-window
 ```
 
-Choose how many toys to make and how much wood you have, arrange the lots, and start the workshop. You see what each station does and what each lot waits for. Pause, change the speed, go to the end, save and load. The saved games are the same as those of the command line.
+Choose how many toys to make and how much wood you have, arrange the lots, and start the workshop. You see what each station does and what each lot waits for. You can still change the order of the lots while the workshop runs; the piece in progress is always finished. Pause, change the speed, go to the end, save and load. The saved games are the same as those of the command line.
 
 The window needs Rust 1.95 or later, a little more than the game itself, and does not support screen readers yet.
 

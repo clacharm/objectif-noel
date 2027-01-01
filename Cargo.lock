@@ -2106,7 +2106,7 @@ checksum = "f8fadd59c855ef2080decdef8ff161eb6661b86933c9d82e5ba29dc602a55aba"
 [[package]]
 name = "sim_content"
 version = "0.1.0"
-source = "git+https://github.com/clacharm/simwright?rev=205534217767b57d237f6bf0bcbd956996a0d46f#205534217767b57d237f6bf0bcbd956996a0d46f"
+source = "git+https://github.com/clacharm/simwright?rev=c4bea72f6c3fee7e40e9902a4370baa515891d75#c4bea72f6c3fee7e40e9902a4370baa515891d75"
 dependencies = [
  "sim_core",
  "sim_industry",
@@ -2118,7 +2118,7 @@ dependencies = [
 [[package]]
 name = "sim_core"
 version = "0.1.0"
-source = "git+https://github.com/clacharm/simwright?rev=205534217767b57d237f6bf0bcbd956996a0d46f#205534217767b57d237f6bf0bcbd956996a0d46f"
+source = "git+https://github.com/clacharm/simwright?rev=c4bea72f6c3fee7e40e9902a4370baa515891d75#c4bea72f6c3fee7e40e9902a4370baa515891d75"
 dependencies = [
  "serde",
 ]
@@ -2126,7 +2126,7 @@ dependencies = [
 [[package]]
 name = "sim_engine"
 version = "0.1.0"
-source = "git+https://github.com/clacharm/simwright?rev=205534217767b57d237f6bf0bcbd956996a0d46f#205534217767b57d237f6bf0bcbd956996a0d46f"
+source = "git+https://github.com/clacharm/simwright?rev=c4bea72f6c3fee7e40e9902a4370baa515891d75#c4bea72f6c3fee7e40e9902a4370baa515891d75"
 dependencies = [
  "serde",
  "sim_core",
@@ -2138,7 +2138,7 @@ dependencies = [
 [[package]]
 name = "sim_industry"
 version = "0.1.0"
-source = "git+https://github.com/clacharm/simwright?rev=205534217767b57d237f6bf0bcbd956996a0d46f#205534217767b57d237f6bf0bcbd956996a0d46f"
+source = "git+https://github.com/clacharm/simwright?rev=c4bea72f6c3fee7e40e9902a4370baa515891d75#c4bea72f6c3fee7e40e9902a4370baa515891d75"
 dependencies = [
  "serde",
  "sim_core",
@@ -2149,7 +2149,7 @@ dependencies = [
 [[package]]
 name = "sim_localization"
 version = "0.1.0"
-source = "git+https://github.com/clacharm/simwright?rev=205534217767b57d237f6bf0bcbd956996a0d46f#205534217767b57d237f6bf0bcbd956996a0d46f"
+source = "git+https://github.com/clacharm/simwright?rev=c4bea72f6c3fee7e40e9902a4370baa515891d75#c4bea72f6c3fee7e40e9902a4370baa515891d75"
 dependencies = [
  "toml",
 ]
@@ -2157,7 +2157,7 @@ dependencies = [
 [[package]]
 name = "sim_persistence"
 version = "0.1.0"
-source = "git+https://github.com/clacharm/simwright?rev=205534217767b57d237f6bf0bcbd956996a0d46f#205534217767b57d237f6bf0bcbd956996a0d46f"
+source = "git+https://github.com/clacharm/simwright?rev=c4bea72f6c3fee7e40e9902a4370baa515891d75#c4bea72f6c3fee7e40e9902a4370baa515891d75"
 dependencies = [
  "serde",
  "sim_content",
@@ -2169,15 +2169,29 @@ dependencies = [
 [[package]]
 name = "sim_resources"
 version = "0.1.0"
-source = "git+https://github.com/clacharm/simwright?rev=205534217767b57d237f6bf0bcbd956996a0d46f#205534217767b57d237f6bf0bcbd956996a0d46f"
+source = "git+https://github.com/clacharm/simwright?rev=c4bea72f6c3fee7e40e9902a4370baa515891d75#c4bea72f6c3fee7e40e9902a4370baa515891d75"
 dependencies = [
  "serde",
 ]
 
 [[package]]
+name = "sim_scenario"
+version = "0.1.0"
+source = "git+https://github.com/clacharm/simwright?rev=c4bea72f6c3fee7e40e9902a4370baa515891d75#c4bea72f6c3fee7e40e9902a4370baa515891d75"
+dependencies = [
+ "serde",
+ "sim_content",
+ "sim_engine",
+ "sim_industry",
+ "sim_resources",
+ "sim_units",
+ "toml",
+]
+
+[[package]]
 name = "sim_units"
 version = "0.1.0"
-source = "git+https://github.com/clacharm/simwright?rev=205534217767b57d237f6bf0bcbd956996a0d46f#205534217767b57d237f6bf0bcbd956996a0d46f"
+source = "git+https://github.com/clacharm/simwright?rev=c4bea72f6c3fee7e40e9902a4370baa515891d75#c4bea72f6c3fee7e40e9902a4370baa515891d75"
 dependencies = [
  "serde",
  "sim_core",
@@ -2207,7 +2221,7 @@ checksum = "e3a9fe34e3e7a50316060351f37187a3f546bce95496156754b601a5fa71b76e"
 [[package]]
 name = "simwright"
 version = "0.1.0"
-source = "git+https://github.com/clacharm/simwright?rev=205534217767b57d237f6bf0bcbd956996a0d46f#205534217767b57d237f6bf0bcbd956996a0d46f"
+source = "git+https://github.com/clacharm/simwright?rev=c4bea72f6c3fee7e40e9902a4370baa515891d75#c4bea72f6c3fee7e40e9902a4370baa515891d75"
 dependencies = [
  "sim_content",
  "sim_engine",
@@ -2215,6 +2229,7 @@ dependencies = [
  "sim_localization",
  "sim_persistence",
  "sim_resources",
+ "sim_scenario",
  "sim_units",
 ]
 
