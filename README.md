@@ -1,39 +1,59 @@
 # Objectif Noël
 
-Le 26 décembre, vous prenez la direction d’un atelier du pôle Nord. Que fabriquer dès juillet quand les premières lettres arriveront en septembre ?
+[![CI](https://github.com/clacharm/objectif-noel/actions/workflows/ci.yml/badge.svg)](https://github.com/clacharm/objectif-noel/actions/workflows/ci.yml)
 
-**Titre provisoire · Spécifications 0.2 · Prototype de calcul en ligne de commande**
+On 26 December, you take charge of a workshop at the North Pole. What should you start making in July, when the first letters only arrive in September?
 
-## Lire les spécifications
+**Objectif Noël** ("Target: Christmas") is an industrial management game that runs from 26 December to the next Christmas delivery round. The title is provisional.
 
-1. [Vision du jeu et calendrier](docs/vision.md)
-2. [Atelier, nomenclatures et approvisionnement](docs/production.md)
-3. [Lutins, équipes et transmission](docs/lutins.md)
-4. [Lettres, prévisions et bilan](docs/lettres.md)
-5. [Première année jouable et essais d’acceptation](docs/premiere-annee.md)
-6. [Architecture de la famille de jeux et responsabilités de Noël](docs/architecture.md)
-7. [Contrat vérifié et extensions proposées pour Moteur_commun](docs/moteur.md)
-8. [Contenus, campagnes, règles et futurs éditeurs](docs/contenus.md)
+**Status: early prototype, not playable yet.** The only program is a calculator of what the workshop must make for an order of wooden spinning tops. The first campaign is specified but not written.
 
-## Essayer le calcul des besoins
+## Try the calculator
 
-Avec Rust stable, depuis la racine du projet, simuler une commande de dix toupies en indiquant le stock disponible.
+You need Rust 1.89 or later. For an order of ten tops, with some stock already on hand:
 
-```sh
+```bash
+git clone https://github.com/clacharm/objectif-noel.git
+cd objectif-noel
 cargo run --locked -- 10 --toupies 2 --corps 3 --axes 1 --bois 12
 ```
 
-Il reste huit toupies à assembler. Les cinq corps et sept axes à fabriquer exigent 17 unités de bois. Il en manque cinq. Le calcul est consultatif et ne modifie aucun stock.
+The options are in French: `--toupies` is finished tops, `--corps` bodies, `--axes` shafts and `--bois` units of wood. So is the answer:
 
-## Structure
+```text
+Corps à fabriquer : 5
+Axes à fabriquer : 7
+Bois manquant : 5
+```
 
-- [src/lib.rs](src/lib.rs) contient les règles de calcul indépendantes de l’affichage.
-- [src/main.rs](src/main.rs) lit la commande et affiche les besoins. La vue 3D reste à développer.
-- [tests/command.rs](tests/command.rs) vérifie le scénario, les surplus et les grandes quantités.
-- [docs/exigences.md](docs/exigences.md) recense les contrôles du modèle Copier Rust v1.1.0, niveau 3.
+Eight tops remain to be assembled, so the workshop must make 5 bodies and 7 shafts. A body takes two units of wood and a shaft takes one: 17 units in all, 5 more than the stock. The calculator only advises; it changes no stock.
 
-Lancer `cargo test --locked` pour les tests et `scripts/ci.sh` pour l’ensemble des contrôles du modèle. Après initialisation de Git, `uvx pre-commit install` installe les contrôles locaux.
+## Code
 
-## Licence
+- [`src/lib.rs`](src/lib.rs) holds the calculation, independent of any display.
+- [`src/main.rs`](src/main.rs) is the command-line program.
+- [`tests/command.rs`](tests/command.rs) covers the example above, surplus stock and very large orders.
 
-Copyright (C) 2027 Cédric Lacharmoise. Code publié sous licence [GPL-3.0](LICENSE) (`GPL-3.0-or-later`).
+## Shared engine
+
+Objectif Noël will run on [Moteur commun](https://github.com/clacharm/moteur-commun), a simulation engine shared with [Deep Belt](https://github.com/clacharm/deep-belt). The two are not connected yet.
+
+## Design documents
+
+They are in French:
+
+1. [Vision and calendar](docs/vision.md)
+2. [Workshop, bills of materials and supply](docs/production.md)
+3. [Elves, teams and passing on skills](docs/lutins.md)
+4. [Letters, forecasts and yearly review](docs/lettres.md)
+5. [First playable year and acceptance tests](docs/premiere-annee.md)
+6. [Architecture](docs/architecture.md)
+7. [Engine contract and proposed extensions](docs/moteur.md)
+8. [Content, campaigns, rules and future editors](docs/contenus.md)
+9. [Quality requirements](docs/exigences.md)
+
+See also the [changelog](CHANGELOG.md) and [how to contribute](CONTRIBUTING.md).
+
+## License
+
+Copyright (C) 2027 Cédric Lacharmoise. Released under [GPL-3.0-or-later](LICENSE).
