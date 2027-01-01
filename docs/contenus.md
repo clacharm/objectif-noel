@@ -2,7 +2,7 @@
 
 ## Formats proposés
 
-TOML est le format canonique des paquets éditables. Utiliser Serde pour les structures typées et JSON pour les échanges avec les outils. Évaluer RON uniquement si un cas complexe justifie un format supplémentaire. Les sauvegardes suivent le contrat du moteur commun. Une édition relit le document source en conservant commentaires et mise en forme autant que possible.
+TOML est le format canonique des paquets éditables. Utiliser Serde pour les structures typées et JSON pour les échanges avec les outils. Évaluer RON uniquement si un cas complexe justifie un format supplémentaire. Les sauvegardes suivent le contrat du moteur Simwright. Une édition relit le document source en conservant commentaires et mise en forme autant que possible.
 
 Chaque type publié exige une version, un schéma documenté et exportable, les champs obligatoires, unités, bornes, valeurs par défaut justifiées, références admises, un exemple valide et des essais de chargement valides et invalides. Une fonction absente déclenche un diagnostic de compatibilité. Interdire toute valeur implicite qui modifierait silencieusement le bilan industriel.
 

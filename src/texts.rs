@@ -1,6 +1,6 @@
 //! Textes du jeu. Les fichiers de langue sont dans `locales/`.
 
-use sim_localization::{Error, Translations};
+use simwright::localization::{Error, Translations};
 
 /// Une ligne par langue. Le premier fichier est la référence.
 pub const LOCALES: &[&str] = &[

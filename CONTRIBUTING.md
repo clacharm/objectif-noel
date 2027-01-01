@@ -39,7 +39,7 @@ The CI runs the same checks and scans the whole history for secrets.
 
 ## Rules of the project
 
-- **Engine first.** Look in [Moteur commun](https://github.com/clacharm/moteur-commun) before writing anything generic. If something is missing there, describe it in the [engine contract](docs/moteur.md) instead of copying it here.
+- **Engine first.** Look in [Simwright](https://github.com/clacharm/simwright) before writing anything generic. If something is missing there, describe it in the [engine contract](docs/moteur.md) instead of copying it here.
 - **No display in the simulation.** It must run without a window or Bevy.
 - **Content outside the code.** Editable content, balancing and campaigns go in data files, following the [content rules](docs/contenus.md).
 - **Honest documents.** Say clearly what exists and what is only planned.

@@ -2,7 +2,7 @@ use std::process::ExitCode;
 
 use clap::{Arg, ArgAction, CommandFactory, FromArgMatches, Parser};
 use objectif_noel::{texts, top_requirements};
-use sim_localization::requested_language;
+use simwright::localization::requested_language;
 
 // Les textes de l'aide viennent de `locales/`, clés `help.<nom du champ>`.
 #[derive(Parser)]

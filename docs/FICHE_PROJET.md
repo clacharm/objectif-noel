@@ -23,7 +23,7 @@ Diriger l'atelier du pôle Nord et décider quoi fabriquer avant l'arrivée des 
 
 ## Technique
 
-Rust 1.89 au minimum, édition 2024, avec `clap`. Les textes sont lus par `sim_localization`, de [Moteur commun](https://github.com/clacharm/moteur-commun), à une révision fixée dans `Cargo.toml`.
+Rust 1.89 au minimum, édition 2024, avec `clap`. Le jeu utilise `simwright`, de [Simwright](https://github.com/clacharm/simwright), à une révision fixée dans `Cargo.toml`.
 
 ## Lancer et tester
 
