@@ -6,7 +6,7 @@ On 26 December, you take charge of a workshop at the North Pole. What should you
 
 **Objectif Noël** ("Target: Christmas") is an industrial management game that runs from 26 December to the next Christmas delivery round. The title is provisional.
 
-**Status: early prototype, not playable yet.** A command-line program computes what an order of wooden spinning tops needs, then simulates the workshop that makes them. The first campaign is specified but not written.
+**Status: early prototype, not playable yet.** A command-line program computes what an order of wooden spinning tops and toy cars needs, then simulates the workshop that makes them. The first campaign is specified but not written.
 
 ## Try the calculator
 
@@ -28,9 +28,23 @@ Missing wood: 5
 
 Eight tops remain to be assembled, so the workshop must make 5 bodies and 7 shafts. A body takes two units of wood and a shaft takes one: 17 units in all, 5 more than the stock. The calculation only advises; it changes no stock.
 
+A second number orders toy cars. A car takes one chassis, four wheels and two shafts, the same shafts as the tops:
+
+```bash
+cargo run --locked -- 10 5 --shafts 6
+```
+
+```text
+Bodies to make: 10
+Shafts to make: 14
+Wheels to make: 20
+Chassis to make: 5
+Missing wood: 69
+```
+
 ### Run the workshop
 
-Add `--run` to simulate the work. One lathe turns the bodies and the shafts, and one bench assembles the tops:
+Add `--run` to simulate the work. One lathe turns the bodies, the shafts and the wheels, one saw cuts the chassis, and one bench assembles the toys:
 
 ```bash
 cargo run --locked -- 1 --wood 180 --run
@@ -46,7 +60,17 @@ Wood left: 177
 Time needed: 0 h 40 min
 ```
 
-If something runs out, the program says why it stopped. The lathe turns all the bodies before the shafts, so a shortage of wood can leave bodies without shafts. The workshop runs day and night for now: the elves and their hours are not simulated yet.
+If something runs out, the program says why it stopped. The workshop runs day and night for now: the elves and their hours are not simulated yet.
+
+### Choose the order of work
+
+By default, the lathe turns all the bodies before the shafts. With six units of wood for three tops, it makes three bodies, no shaft, and so no top. Choose your own order with `--order`:
+
+```bash
+cargo run --locked -- 3 --wood 6 --run --order bodies=2,shafts=2
+```
+
+This time, two tops are ready. The list takes `bodies`, `shafts`, `wheels`, `chassis`, `tops` and `cars`, as many times as you like. Without a number, a lot is all that is left to make; what you leave out comes last. A free station takes the first lot that has its parts, so a lot that waits lets the next ones pass. The stations share the wood: an idle saw takes some for a chassis even when the tops come first in your list.
 
 Recipes and durations are in [`content/workshop.toml`](content/workshop.toml). Change the file and build again: no code to touch.
 
@@ -62,11 +86,11 @@ Each language is one simple file in [`locales/`](locales). To add yours, see [ho
 
 ## Code
 
-- [`src/lib.rs`](src/lib.rs) holds the calculation, independent of any display.
+- [`src/requirements.rs`](src/requirements.rs) computes what to make from the recipes, independent of any display.
 - [`src/workshop.rs`](src/workshop.rs) sets up the workshop and runs it with the engine.
 - [`src/texts.rs`](src/texts.rs) loads the language files.
 - [`src/main.rs`](src/main.rs) is the command-line program.
-- [`tests/command.rs`](tests/command.rs) covers the example above, surplus stock and very large orders.
+- [`tests/command.rs`](tests/command.rs) covers the command line, and [`tests/workshop.rs`](tests/workshop.rs) checks that the calculation and the simulation agree.
 
 ## Shared engine
 
