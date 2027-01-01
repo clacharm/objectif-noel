@@ -15,6 +15,6 @@ controles() {
 couverture() { cargo llvm-cov --workspace --locked --fail-under-lines 70; }
 
 # Failles, licences et provenance des bibliothèques : deny.toml.
-failles() { cargo deny check; }
+failles() { cargo deny --workspace check; }
 
 if [ $# -eq 0 ]; then controles; couverture; failles; else "$1"; fi

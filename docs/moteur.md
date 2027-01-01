@@ -12,6 +12,8 @@ Après clôture, submit exige une date future. Le rappel d’avance collecte les
 
 **Ordre de fabrication.** Chaque lot du joueur est une machine du moteur, limitée par `set_cycles`. Le moteur sert les machines dans l’ordre de leur ajout : un poste libre prend le premier lot qui a ses pièces, et un lot qui attend laisse passer les suivants.
 
+**Fenêtre.** `Game::play` avance avec `Engine::drive` et `set_speed`. La pause reste dans la fenêtre, qui cesse d’appeler `play` : la pause du moteur serait sauvegardée avec la partie et bloquerait sa reprise en ligne de commande. Le jeu compte lui-même les pièces faites, car l’API ne donne pas les cycles restants d’une machine.
+
 **Sauvegarde.** `Game::save` confie le moteur à `persistence::save` et y joint l’état du jeu, en TOML versionné : entrepôt, machine de chaque lot, présence de voitures, date de la dernière pièce. `Game::load` refuse une version inconnue et un état qui ne correspond pas au moteur. Un test reprend une partie à chaque minute et compare avec la partie jouée d’une traite.
 
 ## Manques constatés avec le second jouet

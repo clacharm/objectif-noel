@@ -1,3 +1,6 @@
+[workspace]
+members = ["window"]
+
 [package]
 name = "objectif-noel"
 version = "0.1.0"
@@ -14,11 +17,14 @@ serde = { version = "1", features = ["derive"] }
 simwright = { git = "https://github.com/clacharm/simwright", rev = "205534217767b57d237f6bf0bcbd956996a0d46f" }
 toml = "1"
 
-[lints.rust]
+[lints]
+workspace = true
+
+[workspace.lints.rust]
 unsafe_code = "forbid"
 missing_debug_implementations = "warn"
 
-[lints.clippy]
+[workspace.lints.clippy]
 all = { level = "warn", priority = -1 }
 dbg_macro = "warn"
 todo = "warn"

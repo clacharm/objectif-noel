@@ -6,7 +6,7 @@ On 26 December, you take charge of a workshop at the North Pole. What should you
 
 **Objectif Noël** ("Target: Christmas") is an industrial management game that runs from 26 December to the next Christmas delivery round. The title is provisional.
 
-**Status: early prototype, not playable yet.** A command-line program computes what an order of wooden spinning tops and toy cars needs, then simulates the workshop that makes them. The first campaign is specified but not written.
+**Status: early prototype, not playable yet.** A small window shows the workshop at work. A command-line program computes what an order of wooden spinning tops and toy cars needs, then simulates the workshop that makes them. The first campaign is specified but not written.
 
 ## Try the calculator
 
@@ -85,9 +85,19 @@ cargo run --locked -- --resume game.toml
 
 The second command ends with the same result as a game that never stopped. A saved game keeps its order and its recipes, even if the content has changed since. A damaged file is refused.
 
+## Open the window
+
+```bash
+cargo run --locked -p objectif-noel-window
+```
+
+Choose how many toys to make and how much wood you have, arrange the lots, and start the workshop. You see what each station does and what each lot waits for. Pause, change the speed, go to the end, save and load. The saved games are the same as those of the command line.
+
+The window needs Rust 1.95 or later, a little more than the game itself, and does not support screen readers yet.
+
 ## Languages
 
-The program speaks English and French. It follows the language of your system, or the `--lang` option:
+The programs speak English and French. They follow the language of your system, or the `--lang` option:
 
 ```bash
 cargo run --locked -- 10 --lang fr
@@ -101,6 +111,7 @@ Each language is one simple file in [`locales/`](locales). To add yours, see [ho
 - [`src/workshop.rs`](src/workshop.rs) sets up the workshop and runs it with the engine.
 - [`src/texts.rs`](src/texts.rs) loads the language files.
 - [`src/main.rs`](src/main.rs) is the command-line program.
+- [`window/`](window) is the window, a separate program built with [egui](https://github.com/emilk/egui). It holds no rule of the game.
 - [`tests/command.rs`](tests/command.rs) covers the command line, and [`tests/workshop.rs`](tests/workshop.rs) checks that the calculation and the simulation agree.
 
 ## Shared engine

@@ -1,9 +1,13 @@
 //! Atelier simulé par le moteur : un tour, une scie, un établi, un entrepôt.
 
+use std::num::NonZeroU32;
+use std::time::Duration;
+
 use serde::{Deserialize, Serialize};
 use simwright::content::{Catalog, Diagnostic};
 use simwright::engine::{Engine, Event, SimDuration, SimTime};
 use simwright::industry::{Blocked, MachineId, Status};
+use simwright::localization::Translations;
 use simwright::persistence;
 use simwright::resources::{InventoryId, Refusal};
 
@@ -16,9 +20,11 @@ const MINUTE: u64 = 60;
 const MINUTE_NANOS: u64 = MINUTE * 1_000_000_000;
 /// Une campagne dure une année de 365 jours.
 const YEAR_MINUTES: u64 = 365 * 24 * 60;
+const YEAR_END: SimTime = SimTime(YEAR_MINUTES * MINUTE_NANOS);
+const SECONDS_PER_MINUTE: NonZeroU32 = NonZeroU32::new(60).unwrap();
 
 /// Ordre suivi quand le joueur ne choisit pas.
-const DEFAULT_ORDER: [Article; 6] = [
+pub const DEFAULT_ORDER: [Article; 6] = [
     Article::Body,
     Article::Shaft,
     Article::Wheel,
@@ -26,6 +32,61 @@ const DEFAULT_ORDER: [Article; 6] = [
     Article::Top,
     Article::Car,
 ];
+
+/// Poste de travail. Une recette en prend un, puis le rend.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Station {
+    Lathe,
+    Saw,
+    Bench,
+}
+
+impl Station {
+    pub const ALL: [Self; 3] = [Self::Lathe, Self::Saw, Self::Bench];
+
+    /// Identifiant de la ressource dans le contenu.
+    pub fn resource(self) -> &'static str {
+        match self {
+            Self::Lathe => "noel:lathe",
+            Self::Saw => "noel:saw",
+            Self::Bench => "noel:bench",
+        }
+    }
+
+    /// Clé du nom à afficher.
+    pub fn key(self) -> &'static str {
+        match self {
+            Self::Lathe => "station.lathe",
+            Self::Saw => "station.saw",
+            Self::Bench => "station.bench",
+        }
+    }
+}
+
+/// Un lot vu de l'extérieur, dans l'ordre choisi par le joueur.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct LotView {
+    pub article: Article,
+    /// Poste pris par la recette.
+    pub station: Option<Station>,
+    pub planned: u64,
+    pub made: u64,
+    pub progress: Progress,
+}
+
+/// Où en est un lot.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Progress {
+    /// Part de la pièce en cours, en millièmes.
+    Working {
+        permille: u64,
+    },
+    WaitsForStation(Station),
+    WaitsForArticle(Article),
+    /// Attend pour une autre raison, ou n'a pas commencé.
+    Waits,
+    Done,
+}
 
 /// Résultat d'une commande. L'atelier tourne jour et nuit : les horaires des
 /// lutins ne sont pas encore simulés.
@@ -101,6 +162,30 @@ impl std::fmt::Display for Error {
 }
 impl std::error::Error for Error {}
 
+impl Error {
+    /// Explique l'erreur dans la langue du joueur quand elle vient de ses choix.
+    pub fn explain(&self, texts: &Translations, language: &str) -> String {
+        match self {
+            Self::TooMany { article, needed } => {
+                let name = texts.text(language, article.key(), &[]);
+                texts.text(
+                    language,
+                    "order.too_many",
+                    &[("article", &name), ("needed", needed)],
+                )
+            }
+            Self::Past { now } => texts.text(language, "workshop.past", &[("now", now)]),
+            Self::Save(error) => texts.text(language, error.key(), &[]),
+            // La cause exacte aide à signaler le problème.
+            Self::State(problem) => {
+                let reason = texts.text(language, "persistence.error.invalid", &[]);
+                format!("{reason}\n{problem}")
+            }
+            _ => self.to_string(),
+        }
+    }
+}
+
 impl From<Refusal> for Error {
     fn from(refusal: Refusal) -> Self {
         Self::Stock(refusal)
@@ -145,7 +230,7 @@ fn schedule(order: &[Lot], mut left: Quantities) -> Result<Vec<(Article, u64)>, 
 }
 
 /// Version de l'état du jeu dans une sauvegarde.
-const STATE_VERSION: u32 = 1;
+const STATE_VERSION: u32 = 2;
 
 /// Ce que le jeu ajoute à la sauvegarde du moteur.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -157,6 +242,7 @@ struct State {
     with_cars: bool,
     /// Date de la dernière pièce finie, en nanosecondes.
     last_finish: u64,
+    /// Dans l'ordre choisi par le joueur.
     lots: Vec<LotState>,
 }
 
@@ -165,6 +251,19 @@ struct State {
 struct LotState {
     article: Article,
     machine: MachineId,
+    planned: u64,
+    made: u64,
+}
+
+impl State {
+    fn record(&mut self, date: SimTime, event: Event) {
+        if let Event::Finished(machine) = event {
+            self.last_finish = date.0;
+            if let Some(lot) = self.lots.iter_mut().find(|lot| lot.machine == machine) {
+                lot.made += 1;
+            }
+        }
+    }
 }
 
 /// Une partie : le moteur et l'état propre au jeu.
@@ -202,9 +301,9 @@ impl Game {
                 amount(stock, article),
             )?;
         }
-        for station in ["noel:lathe", "noel:saw", "noel:bench"] {
+        for station in Station::ALL {
             // Deux places pour un poste : il est encore là quand son retour est promis.
-            stores.open(store, resource(catalog, station)?, 2, 1)?;
+            stores.open(store, resource(catalog, station.resource())?, 2, 1)?;
         }
 
         // Une machine du moteur par lot : il sert les premières ajoutées en premier.
@@ -217,10 +316,13 @@ impl Game {
             // La machine vient d'être créée : elle est connue.
             let known = engine.set_cycles(machine, Some(cycles));
             debug_assert!(known.is_ok());
-            machines.push(LotState { article, machine });
+            machines.push(LotState {
+                article,
+                machine,
+                planned: cycles,
+                made: 0,
+            });
         }
-        // Une pièce bloquée explique les jouets qui l'attendent : les pièces d'abord.
-        machines.sort_by_key(|lot| lot.article);
         Ok(Self {
             engine,
             state: State {
@@ -233,27 +335,126 @@ impl Game {
         })
     }
 
-    /// Avance jusqu'à cette minute depuis le départ, ou jusqu'à la fin de l'année.
+    /// Avance jusqu'à cette minute depuis le départ, sans dépasser l'année.
+    ///
+    /// Sans minute, s'arrête à la dernière pièce : après, plus rien ne bouge.
     ///
     /// # Errors
     /// Refuse une minute déjà passée.
     pub fn advance(&mut self, until: Option<u64>) -> Result<(), Error> {
-        let minute = until.unwrap_or(YEAR_MINUTES).min(YEAR_MINUTES);
-        let target = SimTime(minute * MINUTE_NANOS);
         let now = self.engine.now();
+        let Some(minute) = until else {
+            // Chercher la fin sur une copie, puis s'y arrêter.
+            let mut end = self.clone();
+            end.run_until(YEAR_END);
+            if end.working() {
+                *self = end;
+            } else {
+                self.run_until(SimTime(end.state.last_finish).max(now));
+            }
+            return Ok(());
+        };
+        let target = SimTime(minute.min(YEAR_MINUTES) * MINUTE_NANOS);
         if target < now {
             return Err(Error::Past {
                 now: now.0 / MINUTE_NANOS,
             });
         }
-        let last = &mut self.state.last_finish;
-        let advanced = self.engine.run_until(target, |date, event| {
-            if matches!(event, Event::Finished(_)) {
-                *last = date.0;
-            }
-        });
-        debug_assert!(advanced.is_ok());
+        self.run_until(target);
         Ok(())
+    }
+
+    /// La date ne doit pas être déjà passée.
+    fn run_until(&mut self, target: SimTime) {
+        let state = &mut self.state;
+        let advanced = self
+            .engine
+            .run_until(target, |date, event| state.record(date, event));
+        debug_assert!(advanced.is_ok());
+    }
+
+    /// Avance du temps réel écoulé, à cette vitesse en minutes de jeu par seconde.
+    ///
+    /// Ne fait rien quand plus rien ne peut bouger.
+    pub fn play(&mut self, elapsed: Duration, minutes_per_second: NonZeroU32) {
+        if !self.in_progress() {
+            return;
+        }
+        let speed = minutes_per_second.saturating_mul(SECONDS_PER_MINUTE);
+        self.engine.set_speed(speed, NonZeroU32::MIN);
+        let state = &mut self.state;
+        let advanced = self
+            .engine
+            .drive(elapsed, |date, event| state.record(date, event));
+        debug_assert!(advanced.is_ok());
+    }
+
+    /// Secondes de jeu depuis le départ.
+    pub fn seconds(&self) -> u64 {
+        self.engine.now().0 / 1_000_000_000
+    }
+
+    /// Un poste travaille, ou va commencer, et l'année n'est pas finie.
+    pub fn in_progress(&self) -> bool {
+        self.engine.now().0 < YEAR_MINUTES * MINUTE_NANOS && self.working()
+    }
+
+    fn working(&self) -> bool {
+        self.state.lots.iter().any(|lot| {
+            matches!(
+                self.engine.machine(lot.machine),
+                Some(Status::Running { .. } | Status::Ready)
+            )
+        })
+    }
+
+    /// Les lots, dans l'ordre choisi par le joueur.
+    ///
+    /// # Errors
+    /// Refuse un contenu incomplet.
+    pub fn lots(&self, catalog: &Catalog) -> Result<Vec<LotView>, Error> {
+        let now = self.engine.now().0;
+        let mut views = Vec::new();
+        for lot in &self.state.lots {
+            let mut station = None;
+            if let Some(key) = lot.article.recipe() {
+                let recipe = recipe(catalog, lot.article, key)?;
+                for candidate in Station::ALL {
+                    let id = resource(catalog, candidate.resource())?;
+                    if recipe.inputs.iter().any(|&(used, _)| used == id) {
+                        station = Some(candidate);
+                    }
+                }
+            }
+            let progress = match self.engine.machine(lot.machine) {
+                Some(Status::Running { since, until }) => Progress::Working {
+                    permille: (now - since.0).saturating_mul(1000) / (until.0 - since.0).max(1),
+                },
+                Some(Status::Done) => Progress::Done,
+                Some(Status::Blocked(Blocked::Stores(Refusal::NotEnoughStock { needed, .. }))) => {
+                    let key = catalog
+                        .resource(needed.resource)
+                        .map(|resource| resource.key.as_str());
+                    let is = |name| key == Some(name);
+                    let article = Article::ALL.into_iter().find(|article| is(article.resource()));
+                    let busy = Station::ALL.into_iter().find(|station| is(station.resource()));
+                    match (article, busy) {
+                        (Some(article), _) => Progress::WaitsForArticle(article),
+                        (_, Some(station)) => Progress::WaitsForStation(station),
+                        _ => Progress::Waits,
+                    }
+                }
+                _ => Progress::Waits,
+            };
+            views.push(LotView {
+                article: lot.article,
+                station,
+                planned: lot.planned,
+                made: lot.made,
+                progress,
+            });
+        }
+        Ok(views)
     }
 
     /// Des voitures sont commandées dans cette partie.
@@ -266,25 +467,23 @@ impl Game {
     /// # Errors
     /// Refuse un contenu incomplet.
     pub fn report(&self, catalog: &Catalog) -> Result<Report, Error> {
-        let statuses = || {
-            self.state
-                .lots
-                .iter()
-                .filter_map(|lot| self.engine.machine(lot.machine))
-        };
         let now = self.engine.now().0;
         // Tant qu'un poste travaille, les autres lots attendent sans être en panne.
-        let stopped = if statuses().any(|status| matches!(status, Status::Running { .. })) {
+        let stopped = if self.working() {
             Some(if now < YEAR_MINUTES * MINUTE_NANOS {
                 Stop::Paused
             } else {
                 Stop::EndOfYear
             })
         } else {
-            statuses().find_map(|status| match status {
-                Status::Blocked(cause) => Some(Stop::Blocked(cause)),
-                _ => None,
-            })
+            // Une pièce bloquée explique les jouets qui l'attendent : les pièces d'abord.
+            let mut lots: Vec<_> = self.state.lots.iter().collect();
+            lots.sort_by_key(|lot| lot.article);
+            lots.iter()
+                .find_map(|lot| match self.engine.machine(lot.machine)? {
+                    Status::Blocked(cause) => Some(Stop::Blocked(cause)),
+                    _ => None,
+                })
         };
         let mut stock = Quantities::new();
         for article in Article::ALL {

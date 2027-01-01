@@ -26,6 +26,12 @@ allow = [
     "Unicode-3.0",
 ]
 
+# Free licences accepted for one crate only, brought by the window (egui).
+exceptions = [
+    # Fonts of the interface.
+    { crate = "epaint_default_fonts", allow = ["OFL-1.1", "Ubuntu-font-1.0"] },
+]
+
 # Our own crate is never published (publish = false): it may have no licence.
 [licenses.private]
 ignore = true

@@ -17,17 +17,17 @@ Diriger l'atelier du pôle Nord et décider quoi fabriquer avant l'arrivée des 
 
 ## Où il en est
 
-**Fait** : calcul des besoins pour une commande de toupies et de petites voitures, atelier simulé par le moteur (option `--run`), ordre de fabrication choisi par le joueur (option `--order`), pause, sauvegarde et reprise (options `--until`, `--save`, `--resume`), recettes dans `content/`, spécifications de la première campagne, textes en français et en anglais.
+**Fait** : calcul des besoins pour une commande de toupies et de petites voitures, atelier simulé par le moteur (option `--run`), ordre de fabrication choisi par le joueur (option `--order`), pause, sauvegarde et reprise (options `--until`, `--save`, `--resume`), petite fenêtre qui montre et pilote l'atelier (`window/`), recettes dans `content/`, spécifications de la première campagne, textes en français et en anglais.
 
 **Reste à faire** : la simulation avec le moteur et la première année jouable, décrite dans [la première année](premiere-annee.md).
 
 ## Technique
 
-Rust 1.89 au minimum, édition 2024, avec `clap`. Le jeu utilise `simwright`, de [Simwright](https://github.com/clacharm/simwright), à une révision fixée dans `Cargo.toml`.
+Rust 1.89 au minimum (1.95 pour la fenêtre), édition 2024, avec `clap`, et `egui` pour la fenêtre. Le jeu utilise `simwright`, de [Simwright](https://github.com/clacharm/simwright), à une révision fixée dans `Cargo.toml`.
 
 ## Lancer et tester
 
-`cargo run --locked -- 10 --wood 12`, `cargo test --locked`, et `scripts/ci.sh` pour tous les contrôles.
+`cargo run --locked -p objectif-noel-window` pour la fenêtre, `cargo run --locked -- 10 --wood 12`, `cargo test --workspace --locked`, et `scripts/ci.sh` pour tous les contrôles.
 
 ## Dépôts et mise en service
 
@@ -46,6 +46,7 @@ Dépôt public : [clacharm/objectif-noel](https://github.com/clacharm/objectif-n
 
 - Le titre est provisoire.
 - L'ordre de fabrication se choisit avant le départ, pas encore en cours de partie : voir [les manques du moteur](moteur.md).
+- La fenêtre ne prend pas encore en charge les lecteurs d'écran : l'option d'egui amène sous Linux des paquets abandonnés.
 - L'atelier tourne jour et nuit : les lutins ne sont pas encore simulés.
 - La branche `main` est protégée : pull request et CI verte obligatoires.
 
