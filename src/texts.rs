@@ -1,7 +1,7 @@
 //! Textes du jeu. Les fichiers de langue sont dans `locales/`.
 
 use simwright::localization::{Error, Translations};
-use simwright::{industry, resources};
+use simwright::{industry, persistence, resources};
 
 /// Une ligne par langue. Le premier fichier est la référence.
 pub const LOCALES: &[&str] = &[
@@ -17,7 +17,11 @@ pub const REFERENCE: &str = "en";
 /// # Errors
 /// Refuse un fichier de langue invalide. Un test le vérifie avant publication.
 pub fn load() -> Result<Translations, Error> {
-    // Le moteur fournit les textes des causes d'arrêt.
-    let files = LOCALES.iter().chain(resources::LOCALES).chain(industry::LOCALES);
+    // Le moteur fournit les textes des causes d'arrêt et des sauvegardes refusées.
+    let files = LOCALES
+        .iter()
+        .chain(resources::LOCALES)
+        .chain(industry::LOCALES)
+        .chain(persistence::LOCALES);
     Translations::new(REFERENCE, files.copied())
 }

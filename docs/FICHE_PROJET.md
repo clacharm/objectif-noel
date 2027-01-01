@@ -17,7 +17,7 @@ Diriger l'atelier du pôle Nord et décider quoi fabriquer avant l'arrivée des 
 
 ## Où il en est
 
-**Fait** : calcul des besoins pour une commande de toupies et de petites voitures, atelier simulé par le moteur (option `--run`), ordre de fabrication choisi par le joueur (option `--order`), recettes dans `content/`, spécifications de la première campagne, textes en français et en anglais.
+**Fait** : calcul des besoins pour une commande de toupies et de petites voitures, atelier simulé par le moteur (option `--run`), ordre de fabrication choisi par le joueur (option `--order`), pause, sauvegarde et reprise (options `--until`, `--save`, `--resume`), recettes dans `content/`, spécifications de la première campagne, textes en français et en anglais.
 
 **Reste à faire** : la simulation avec le moteur et la première année jouable, décrite dans [la première année](premiere-annee.md).
 

@@ -107,3 +107,39 @@ fn a_wrong_order_of_work_is_refused() {
     assert!(fail("sapins").contains("expected bodies"));
     assert!(fail("axes=beaucoup").contains("beaucoup"));
 }
+
+#[test]
+fn a_game_is_saved_and_resumed() {
+    let folder = std::path::Path::new(env!("CARGO_TARGET_TMPDIR"));
+    let (file, missing) = (folder.join("game.toml"), folder.join("missing.toml"));
+    let (file, missing) = (file.to_str().unwrap(), missing.to_str().unwrap());
+    let pause = run(&["1", "--bois", "180", "--run", "--jusqu-a", "25", "--sauver", file]);
+    assert!(
+        pause.ends_with("En pause à : 0 h 25 min\nCommande incomplète : travail en cours\n"),
+        "{pause}"
+    );
+    assert_eq!(
+        run(&["--reprendre", file]),
+        "Toupies prêtes : 1\nBois restant : 177\nTemps nécessaire : 0 h 40 min\n"
+    );
+
+    let fail = |arguments: &[&str]| {
+        let output = Command::new(env!("CARGO_BIN_EXE_objectif-noel"))
+            .args(arguments)
+            .env("LC_ALL", "fr_FR.UTF-8")
+            .output()
+            .unwrap();
+        assert!(!output.status.success(), "{arguments:?}");
+        String::from_utf8(output.stderr).unwrap()
+    };
+    assert_eq!(
+        fail(&["--resume", file, "--until", "10"]),
+        "La partie en est déjà à la minute 25\n"
+    );
+    assert!(fail(&["--resume", missing]).contains("missing.toml"));
+    assert!(fail(&["--resume", concat!(env!("CARGO_MANIFEST_DIR"), "/Cargo.toml")]).contains("sauvegarde"));
+    // Une partie reprise garde sa commande : pas de nouveau nombre, ni de calcul sans partie.
+    fail(&["3", "--resume", file]);
+    fail(&["3", "--save", file]);
+    fail(&[]);
+}

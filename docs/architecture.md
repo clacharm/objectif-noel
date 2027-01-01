@@ -42,7 +42,7 @@ Dans la première année, considérer l’emballage comme inclus dans l’assemb
 
 ## Jalons vérifiables en ligne de commande
 
-Les commandes ci-dessous sont proposées. Le [prototype actuel](../README.md) calcule les besoins de deux jouets et simule leur fabrication.
+Les commandes ci-dessous sont proposées. Le [prototype actuel](../README.md) calcule les besoins de deux jouets, simule leur fabrication, sauvegarde et reprend une partie.
 
 1. `validate` charge les paquets et scénarios sans lancer une partie. Ajouter une recette et une machine avec le même exécutable. Vérifier aussi un rejet de référence inconnue.
 2. `start` initialise un scénario avec sa graine. `run --until` avance via la bibliothèque commune. Vérifier les dates des sacs en pas à pas et en avance rapide. La première expérience peut observer des échéances périodiques avec le moteur actuel.

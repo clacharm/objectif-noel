@@ -9,6 +9,7 @@ Notable changes to this project. The format follows [Keep a Changelog](https://k
 - Calculator of the parts to make and the wood missing for an order of wooden tops and toy cars, from the stock on hand.
 - Toy car: wheels, chassis cut on a saw, and the shafts shared with the tops.
 - Order of work chosen by the player with `--order`.
+- Games paused with `--until`, saved with `--save` and continued with `--resume`.
 - Specifications of the first campaign: calendar, production, elves, letters and acceptance tests.
 - Architecture, content rules and contract with the shared engine.
 - Checks run locally and in CI: formatting, Clippy, tests, coverage, dependency audit and secret scan.

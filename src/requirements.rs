@@ -5,6 +5,7 @@
 use std::collections::BTreeMap;
 use std::str::FromStr;
 
+use serde::{Deserialize, Serialize};
 use simwright::content::Catalog;
 use simwright::industry::Recipe;
 use simwright::resources::Refusal;
@@ -12,7 +13,8 @@ use simwright::resources::Refusal;
 use crate::workshop::Error;
 
 /// Ce que l'entrepôt contient. Les pièces viennent avant les jouets.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
 pub enum Article {
     Wood,
     Body,
