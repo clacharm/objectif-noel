@@ -1,5 +1,3 @@
-@~/.codex/RTK.md
-
 # Directives permanentes de développement
 
 Lire [architecture](docs/architecture.md), [contrat moteur](docs/moteur.md) et [contenus](docs/contenus.md) avant de modifier le projet. Ces directives s’appliquent aussi aux prototypes.
@@ -9,3 +7,9 @@ Lire [architecture](docs/architecture.md), [contrat moteur](docs/moteur.md) et [
 - Garder le jeu exécutable sans fenêtre ni Bevy. Soumettre les décisions par commandes validées. Séparer état, définitions, scénarios, simulation, rendu, interactions et outils.
 - Externaliser tout contenu éditable, équilibrage et campagne. Partager lecture, écriture et validation avec les éditeurs. Exiger un test de chargement et un exemple par type. Vérifier la reproductibilité et la compatibilité des sauvegardes à chaque évolution concernée.
 - Actualiser les contrats à chaque changement du moteur. Distinguer API vérifiée, proposition et comportement de test.
+
+## Commits et suivi
+
+- Au début de chaque session, lire la mémoire locale avec `apmp resume` et vérifier l’état Git.
+- Faire un commit en anglais après chaque étape cohérente vérifiée. Examiner le diff indexé et séparer les changements indépendants. Documenter les décisions durables dans les spécifications.
+- À chaque jalon et avant de terminer, actualiser la passation APMP avec les faits vérifiés, les tests, les blocages et la prochaine action. Consigner les connaissances durables dans APMP et lancer `apmp validate`. Garder la mémoire locale hors du dépôt public.
