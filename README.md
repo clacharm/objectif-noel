@@ -33,3 +33,7 @@ Il reste huit toupies à assembler. Les cinq corps et sept axes à fabriquer exi
 - [docs/exigences.md](docs/exigences.md) recense les contrôles du modèle Copier Rust v1.1.0, niveau 3.
 
 Lancer `cargo test --locked` pour les tests et `scripts/ci.sh` pour l’ensemble des contrôles du modèle. Après initialisation de Git, `uvx pre-commit install` installe les contrôles locaux.
+
+## Licence
+
+Copyright (C) 2027 Cédric Lacharmoise. Code publié sous licence [GPL-3.0](LICENSE) (`GPL-3.0-or-later`).
