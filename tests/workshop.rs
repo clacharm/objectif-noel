@@ -346,3 +346,65 @@ fn playing_step_by_step_gives_the_same_result() {
     played.play(Duration::from_secs(1), NonZeroU32::MIN);
     assert_eq!(played.seconds(), end);
 }
+
+/// Trois toupies avec le bois de deux : l'ordre habituel n'en finit aucune.
+#[test]
+fn the_order_changes_during_the_game() {
+    let catalog = load(CONTENT).unwrap();
+    let demand = Quantities::from([(Top, 3)]);
+    let start = || Game::start(&catalog, &demand, &Quantities::from([(Wood, 6)]), &[]).unwrap();
+    let mut usual = start();
+    usual.advance(None).unwrap();
+    assert_eq!(amount(&usual.report(&catalog).unwrap().stock, Top), 0);
+
+    let mut game = start();
+    game.advance(Some(25)).unwrap();
+    game.swap_lots(0, 1);
+    let articles: Vec<_> = game
+        .lots(&catalog)
+        .unwrap()
+        .iter()
+        .map(|lot| lot.article)
+        .collect();
+    assert_eq!(articles, [Shaft, Body, Top]);
+    // Sauvée juste après le choix, la partie reprise le respecte aussi.
+    let mut resumed = Game::load(&game.save(&catalog).unwrap(), &catalog).unwrap();
+    for game in [&mut game, &mut resumed] {
+        // Le deuxième corps, commencé à 20 minutes, se termine ; un axe le suit.
+        game.advance(Some(41)).unwrap();
+        let lots = game.lots(&catalog).unwrap();
+        assert_eq!((lots[1].article, lots[1].made), (Body, 2));
+        assert_eq!(lots[0].progress, Progress::Working { permille: 100 });
+        game.advance(None).unwrap();
+        let report = game.report(&catalog).unwrap();
+        assert_eq!((amount(&report.stock, Top), report.minutes), (2, 70));
+    }
+    assert_eq!(game, resumed);
+}
+
+#[test]
+fn swapping_twice_or_outside_the_list_changes_nothing() {
+    let catalog = load(CONTENT).unwrap();
+    let mut usual = paused(&catalog, 25);
+    let mut game = usual.clone();
+    game.swap_lots(0, 99);
+    assert_eq!(game, usual);
+    game.swap_lots(0, 3);
+    game.swap_lots(3, 0);
+    for game in [&mut usual, &mut game] {
+        game.advance(None).unwrap();
+    }
+    assert_eq!(game.report(&catalog), usual.report(&catalog));
+    assert_eq!(game.lots(&catalog), usual.lots(&catalog));
+}
+
+/// Une partie sauvée avant le changement d'ordre en cours de partie.
+#[test]
+fn an_older_save_still_loads() {
+    let catalog = load(CONTENT).unwrap();
+    let mut old = Game::load(include_str!("saves/state-2.toml"), &catalog).unwrap();
+    old.advance(None).unwrap();
+    let mut new = paused(&catalog, 25);
+    new.advance(None).unwrap();
+    assert_eq!(old.report(&catalog), new.report(&catalog));
+}

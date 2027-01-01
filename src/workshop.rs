@@ -5,7 +5,7 @@ use std::time::Duration;
 
 use serde::{Deserialize, Serialize};
 use simwright::content::{Catalog, Diagnostic};
-use simwright::engine::{Engine, Event, SimDuration, SimTime};
+use simwright::engine::{Command, Engine, Event, SimDuration, SimTime};
 use simwright::industry::{Blocked, MachineId, Status};
 use simwright::localization::Translations;
 use simwright::persistence;
@@ -387,6 +387,26 @@ impl Game {
             .engine
             .drive(elapsed, |date, event| state.record(date, event));
         debug_assert!(advanced.is_ok());
+    }
+
+    /// Échange deux lots de l'ordre, désignés par leur rang dans [`Game::lots`].
+    ///
+    /// La pièce en cours se termine toujours. Ne fait rien si un rang n'existe pas.
+    pub fn swap_lots(&mut self, first: usize, second: usize) {
+        let lots = &mut self.state.lots;
+        if first.max(second) >= lots.len() {
+            return;
+        }
+        lots.swap(first, second);
+        // Le moteur n'accepte que des dates futures : la suivante, avant tout autre départ.
+        let date = SimTime(self.engine.now().0 + 1);
+        for (rank, lot) in lots.iter().enumerate() {
+            let priority = u32::try_from(rank).unwrap_or(u32::MAX);
+            let sent = self
+                .engine
+                .submit(date, Command::SetPriority(lot.machine, priority));
+            debug_assert!(sent.is_ok());
+        }
     }
 
     /// Secondes de jeu depuis le départ.

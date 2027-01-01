@@ -9,6 +9,7 @@ Notable changes to this project. The format follows [Keep a Changelog](https://k
 - Calculator of the parts to make and the wood missing for an order of wooden tops and toy cars, from the stock on hand.
 - Toy car: wheels, chassis cut on a saw, and the shafts shared with the tops.
 - Window that shows the workshop at work: order, lots, stations, stock, speed, saved games.
+- Order of work changed during the game, in the window.
 - Order of work chosen by the player with `--order`.
 - Games paused with `--until`, saved with `--save` and continued with `--resume`.
 - Specifications of the first campaign: calendar, production, elves, letters and acceptance tests.

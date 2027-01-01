@@ -14,7 +14,7 @@ publish = false
 [dependencies]
 clap = { version = "4", features = ["derive", "string"] }
 serde = { version = "1", features = ["derive"] }
-simwright = { git = "https://github.com/clacharm/simwright", rev = "205534217767b57d237f6bf0bcbd956996a0d46f" }
+simwright = { git = "https://github.com/clacharm/simwright", rev = "c4bea72f6c3fee7e40e9902a4370baa515891d75" }
 toml = "1"
 
 [lints]
