@@ -1,77 +1,164 @@
-//! L'atelier simulé, et son accord avec le calcul des besoins.
+//! Le calcul des besoins, l'atelier simulé, et leur accord.
 #![allow(clippy::unwrap_used)]
 
-use objectif_noel::top_requirements;
-use objectif_noel::workshop::{CONTENT, Error, Report, Stock, Stop, produce};
+use objectif_noel::requirements::{Article, Lot, Quantities, amount, requirements};
+use objectif_noel::workshop::{CONTENT, Error, Report, Stop, load, produce};
 use simwright::industry::Blocked;
 use simwright::resources::Refusal;
 
-fn wood(amount: u64) -> Stock {
-    Stock {
-        wood: amount,
-        ..Stock::default()
-    }
+use Article::{Body, Car, Chassis, Shaft, Top, Wheel, Wood};
+
+fn order(text: &str) -> Vec<Lot> {
+    text.split(',').map(|lot| lot.parse().unwrap()).collect()
+}
+
+fn make(demand: &[(Article, u64)], stock: &[(Article, u64)], list: &[Lot]) -> Report {
+    let (demand, stock) = (demand.iter().copied().collect(), stock.iter().copied().collect());
+    produce(&load(CONTENT).unwrap(), &demand, &stock, list).unwrap()
+}
+
+/// Calcul indépendant du contenu, avec les nombres de `docs/production.md`.
+fn by_hand(demand: &Quantities, stock: &Quantities) -> [u64; 5] {
+    let net = |article, needed: u64| needed.saturating_sub(amount(stock, article));
+    let (tops, cars) = (net(Top, amount(demand, Top)), net(Car, amount(demand, Car)));
+    let (bodies, shafts) = (net(Body, tops), net(Shaft, tops + 2 * cars));
+    let (wheels, chassis) = (net(Wheel, 4 * cars), net(Chassis, cars));
+    let wood = net(Wood, 2 * bodies + shafts + wheels + 3 * chassis);
+    [bodies, shafts, wheels, chassis, wood]
+}
+
+/// L'exemple de `docs/production.md` : vingt axes, dont six en stock.
+#[test]
+fn both_toys_share_the_shafts() {
+    let demand = Quantities::from([(Top, 10), (Car, 5)]);
+    let needs = requirements(&load(CONTENT).unwrap(), &demand, &Quantities::from([(Shaft, 6)])).unwrap();
+    let made = [Body, Shaft, Wheel, Chassis].map(|article| amount(&needs.to_make, article));
+    assert_eq!(made, [10, 14, 20, 5]);
+    assert_eq!(needs.missing_wood, 20 + 14 + 20 + 15);
+}
+
+#[test]
+fn large_orders_are_counted_exactly_or_refused() {
+    let catalog = load(CONTENT).unwrap();
+    let missing = |tops| requirements(&catalog, &Quantities::from([(Top, tops)]), &Quantities::new());
+    let most = u64::from(u32::MAX);
+    assert_eq!(missing(most).unwrap().missing_wood, 3 * most);
+    assert_eq!(missing(u64::MAX), Err(Error::Stock(Refusal::Overflow)));
 }
 
 /// « Premier lot » de `docs/premiere-annee.md` : départ à 8 h, fin à 8 h 40.
 #[test]
 fn first_batch() {
-    assert_eq!(
-        produce(CONTENT, 1, wood(180)).unwrap(),
-        Report {
-            tops: 1,
-            wood: 177,
-            minutes: 40,
-            stopped: None
-        }
-    );
+    let report = make(&[(Top, 1)], &[(Wood, 180)], &[]);
+    assert_eq!((report.minutes, report.stopped), (40, None));
+    let left = Article::ALL.map(|article| amount(&report.stock, article));
+    assert_eq!(left, [177, 0, 0, 0, 0, 1, 0]);
+}
+
+/// Le tour travaille une heure pendant que la scie fait le châssis.
+#[test]
+fn first_car() {
+    let report = make(&[(Car, 1)], &[(Wood, 10)], &[]);
+    assert_eq!((report.minutes, report.stopped), (80, None));
+    let left = Article::ALL.map(|article| amount(&report.stock, article));
+    assert_eq!(left, [1, 0, 0, 0, 0, 0, 1]);
 }
 
 #[test]
 fn existing_stock_is_used_first() {
-    let stock = Stock {
-        tops: 2,
-        bodies: 3,
-        shafts: 1,
-        wood: 17,
-    };
-    let report = produce(CONTENT, 10, stock).unwrap();
-    assert_eq!((report.tops, report.wood, report.stopped), (10, 0, None));
-    let nothing = produce(CONTENT, 2, stock).unwrap();
-    assert_eq!((nothing.tops, nothing.wood, nothing.minutes), (2, 17, 0));
+    let stock = [(Top, 2), (Body, 3), (Shaft, 1), (Wood, 17)];
+    let report = make(&[(Top, 10)], &stock, &[]);
+    assert_eq!((amount(&report.stock, Top), amount(&report.stock, Wood)), (10, 0));
+    assert_eq!(report.stopped, None);
+    let nothing = make(&[(Top, 2)], &stock, &[]);
+    assert_eq!((amount(&nothing.stock, Wood), nothing.minutes), (17, 0));
 }
 
 #[test]
 fn missing_wood_stops_the_order_and_is_named() {
-    let report = produce(CONTENT, 2, wood(5)).unwrap();
-    assert_eq!((report.tops, report.wood), (1, 0));
-    assert!(matches!(
-        report.stopped,
-        Some(Stop::Blocked(Blocked::Stores(Refusal::NotEnoughStock { .. })))
-    ));
+    // Les jouets passent en premier, mais c'est le bois qui manque aux pièces.
+    for list in [vec![], order("cars,tops")] {
+        let report = make(&[(Top, 2), (Car, 1)], &[(Wood, 5)], &list);
+        let wood = load(CONTENT).unwrap().resource_id("noel:wood").unwrap();
+        assert!(matches!(
+            report.stopped,
+            Some(Stop::Blocked(Blocked::Stores(Refusal::NotEnoughStock { needed, .. }))) if needed.resource == wood
+        ));
+    }
 }
 
-/// Le calcul et la simulation ne doivent jamais se contredire.
+#[test]
+fn the_order_decides_which_toy_gets_the_wood() {
+    let demand = [(Top, 3), (Car, 1)];
+    let made = |list: &str| {
+        let report = make(&demand, &[(Wood, 9)], &order(list));
+        (amount(&report.stock, Top), amount(&report.stock, Car))
+    };
+    // La scie, libre au départ, prend 3 bois pour le châssis : il en reste pour deux toupies.
+    assert_eq!(made("bodies=2,shafts=2"), (2, 0));
+    assert_eq!(made("chassis,wheels,shafts=2,cars"), (0, 1));
+}
+
+#[test]
+fn the_order_changes_the_time() {
+    // Tour : 120 minutes dans les deux cas. Finir par une toupie laisse 10 minutes d'établi, par la voiture 20.
+    let minutes = |list: &str| make(&[(Top, 2), (Car, 1)], &[(Wood, 15)], &order(list)).minutes;
+    assert_eq!(minutes("wheels,shafts=2,bodies"), 130);
+    assert_eq!(minutes("bodies,shafts,wheels"), 140);
+}
+
+#[test]
+fn more_than_needed_is_refused() {
+    let catalog = load(CONTENT).unwrap();
+    let demand = Quantities::from([(Top, 3)]);
+    let refused = produce(&catalog, &demand, &Quantities::new(), &order("shafts=2,shafts=2"));
+    assert_eq!(
+        refused,
+        Err(Error::TooMany {
+            article: Shaft,
+            needed: 3
+        })
+    );
+}
+
+/// Le calcul et la simulation ne doivent jamais se contredire, quel que soit l'ordre choisi.
 #[test]
 fn simulation_agrees_with_the_calculation() {
-    for demand in 0..5 {
-        for tops in 0..3 {
-            for bodies in 0..3 {
-                for shafts in 0..3 {
-                    for wood in 0..13 {
-                        let stock = Stock {
-                            tops,
-                            bodies,
-                            shafts,
-                            wood,
-                        };
-                        let needs = top_requirements(demand, tops, bodies, shafts, wood);
-                        let report = produce(CONTENT, demand, stock).unwrap();
-                        let complete = report.tops == u64::from(demand.max(tops));
-                        assert_eq!(complete, needs.missing_wood == 0, "{demand} {stock:?}");
-                        assert_eq!(report.stopped.is_none(), complete, "{demand} {stock:?}");
-                    }
-                }
+    let catalog = load(CONTENT).unwrap();
+    let orders = [
+        vec![],
+        order("cars,tops,chassis,wheels,shafts"),
+        order("tops,shafts,bodies"),
+    ];
+    for case in 0..3_u64.pow(6) {
+        let digit = |rank| case / 3_u64.pow(rank) % 3;
+        let demand = Quantities::from([(Top, digit(0)), (Car, digit(1))]);
+        for wood in [0, 3, 8, 9, 14, 24] {
+            let stock = Quantities::from([
+                (Top, digit(2) / 2),
+                (Body, digit(3)),
+                (Shaft, digit(4)),
+                (Wheel, 2 * digit(5)),
+                (Wood, wood),
+            ]);
+            let needs = requirements(&catalog, &demand, &stock).unwrap();
+            let made = [Body, Shaft, Wheel, Chassis].map(|article| amount(&needs.to_make, article));
+            let [bodies, shafts, wheels, chassis, missing] = by_hand(&demand, &stock);
+            assert_eq!(
+                (made, needs.missing_wood),
+                ([bodies, shafts, wheels, chassis], missing)
+            );
+            for list in &orders {
+                let report = produce(&catalog, &demand, &stock, list).unwrap();
+                let complete = [Top, Car]
+                    .iter()
+                    .all(|&toy| amount(&report.stock, toy) >= amount(&demand, toy));
+                assert_eq!(complete, missing == 0, "{demand:?} {stock:?} {list:?}");
+                assert_eq!(
+                    report.stopped.is_none(),
+                    complete,
+                    "{demand:?} {stock:?} {list:?}"
+                );
             }
         }
     }
@@ -79,26 +166,38 @@ fn simulation_agrees_with_the_calculation() {
 
 #[test]
 fn a_huge_order_ends_with_the_year() {
-    let report = produce(CONTENT, 1_000_000, wood(u64::from(u32::MAX))).unwrap();
+    let report = make(&[(Top, 1_000_000)], &[(Wood, u64::from(u32::MAX))], &[]);
     assert_eq!(report.stopped, Some(Stop::EndOfYear));
     assert!(report.minutes <= 365 * 24 * 60);
 }
 
 #[test]
 fn a_recipe_changes_without_touching_the_code() {
-    let fast = CONTENT.replace("duration_seconds = 1200", "duration_seconds = 300");
-    assert_eq!(produce(&fast, 1, wood(3)).unwrap().minutes, 25);
+    let content = CONTENT
+        .replace("duration_seconds = 1200", "duration_seconds = 300")
+        .replace("\"noel:wood\", quantity = 2", "\"noel:wood\", quantity = 5");
+    let catalog = load(&content).unwrap();
+    let (demand, stock) = (Quantities::from([(Top, 1)]), Quantities::from([(Wood, 6)]));
+    assert_eq!(requirements(&catalog, &demand, &stock).unwrap().missing_wood, 0);
+    assert_eq!(produce(&catalog, &demand, &stock, &[]).unwrap().minutes, 25);
 }
 
 #[test]
 fn invalid_content_is_explained() {
-    let broken = CONTENT.replace("duration_seconds = 1200", "duration_seconds = 0");
-    let error = produce(&broken, 1, wood(3)).unwrap_err();
+    let broken = CONTENT.replacen("duration_seconds = 1200", "duration_seconds = 0", 1);
+    let error = load(&broken).unwrap_err();
     assert!(matches!(&error, Error::Content(errors) if errors.len() == 1));
     assert!(error.to_string().starts_with("workshop.toml:"));
-    let renamed = CONTENT.replace("noel:assemble_top", "noel:glue_top");
+
+    let refused = |content: String| {
+        requirements(&load(&content).unwrap(), &Quantities::new(), &Quantities::new()).unwrap_err()
+    };
     assert_eq!(
-        produce(&renamed, 1, wood(3)),
-        Err(Error::Missing("noel:assemble_top"))
+        refused(CONTENT.replace("noel:assemble_top", "noel:glue_top")),
+        Error::Missing("noel:assemble_top")
+    );
+    assert_eq!(
+        refused(CONTENT.replace("\"noel:car\", quantity = 1", "\"noel:car\", quantity = 2")),
+        Error::Yield("noel:assemble_car")
     );
 }

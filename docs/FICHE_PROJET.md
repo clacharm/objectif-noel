@@ -5,7 +5,7 @@ categorie: application de bureau
 etat: en développement
 niveau: 3
 version: 0.1.0
-prochaine_etape: simuler les lutins et leurs horaires, puis un second jouet.
+prochaine_etape: décider ce que le jeu et le moteur prennent en charge pour les lutins et leurs horaires.
 verifie_le: 2027-01-01
 ---
 
@@ -17,7 +17,7 @@ Diriger l'atelier du pôle Nord et décider quoi fabriquer avant l'arrivée des 
 
 ## Où il en est
 
-**Fait** : calcul des besoins pour une commande de toupies, atelier simulé par le moteur (option `--run`), recettes dans `content/`, spécifications de la première campagne, textes en français et en anglais.
+**Fait** : calcul des besoins pour une commande de toupies et de petites voitures, atelier simulé par le moteur (option `--run`), ordre de fabrication choisi par le joueur (option `--order`), recettes dans `content/`, spécifications de la première campagne, textes en français et en anglais.
 
 **Reste à faire** : la simulation avec le moteur et la première année jouable, décrite dans [la première année](premiere-annee.md).
 
@@ -45,7 +45,7 @@ Dépôt public : [clacharm/objectif-noel](https://github.com/clacharm/objectif-n
 ## Points à surveiller
 
 - Le titre est provisoire.
-- Le tour fait tous les corps avant les axes : avec trop peu de bois, des corps restent sans axe. Ordre de fabrication à laisser au joueur.
+- L'ordre de fabrication se choisit avant le départ, pas encore en cours de partie : voir [les manques du moteur](moteur.md).
 - L'atelier tourne jour et nuit : les lutins ne sont pas encore simulés.
 - La branche `main` est protégée : pull request et CI verte obligatoires.
 

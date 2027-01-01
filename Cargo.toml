@@ -10,7 +10,7 @@ publish = false
 
 [dependencies]
 clap = { version = "4", features = ["derive", "string"] }
-simwright = { git = "https://github.com/clacharm/simwright", rev = "d8a60818abc0d314ee6201170a0f204f44ff0026" }
+simwright = { git = "https://github.com/clacharm/simwright", rev = "7627fc4e23271cdac234561360b26b08a41df836" }
 
 [lints.rust]
 unsafe_code = "forbid"

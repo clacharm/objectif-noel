@@ -2,7 +2,7 @@
 
 **Question à tester** — Après avoir lu le courrier d’octobre, le joueur comprend-il pourquoi les voitures manquent et peut-il modifier sa production à temps ?
 
-Le calcul des [besoins d’une toupie](production.md) est disponible en ligne de commande. Les étapes ci-dessous décrivent le jeu à construire.
+Le calcul des [besoins des deux jouets](production.md), leur fabrication et le choix de l’ordre de fabrication sont disponibles en ligne de commande. Les étapes ci-dessous décrivent le jeu à construire.
 
 ## Situation de départ
 

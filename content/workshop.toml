@@ -1,5 +1,5 @@
 # Atelier de départ. Une unité de bois est un bloc prêt à tourner.
-# Un poste (tour, établi) est une ressource : chaque recette le prend puis le rend.
+# Un poste (tour, scie, établi) est une ressource : chaque recette le prend puis le rend.
 schema_version = 1
 
 [[resources]]
@@ -19,7 +19,23 @@ id = "noel:top"
 unit = "piece"
 
 [[resources]]
+id = "noel:wheel"
+unit = "piece"
+
+[[resources]]
+id = "noel:chassis"
+unit = "piece"
+
+[[resources]]
+id = "noel:car"
+unit = "piece"
+
+[[resources]]
 id = "noel:lathe"
+unit = "station"
+
+[[resources]]
+id = "noel:saw"
 unit = "station"
 
 [[resources]]
@@ -47,3 +63,26 @@ inputs = [
     { resource = "noel:shaft", quantity = 1 },
 ]
 outputs = [{ resource = "noel:bench", quantity = 1 }, { resource = "noel:top", quantity = 1 }]
+
+[[recipes]]
+id = "noel:turn_wheel"
+duration_seconds = 600
+inputs = [{ resource = "noel:lathe", quantity = 1 }, { resource = "noel:wood", quantity = 1 }]
+outputs = [{ resource = "noel:lathe", quantity = 1 }, { resource = "noel:wheel", quantity = 1 }]
+
+[[recipes]]
+id = "noel:saw_chassis"
+duration_seconds = 1200
+inputs = [{ resource = "noel:saw", quantity = 1 }, { resource = "noel:wood", quantity = 3 }]
+outputs = [{ resource = "noel:saw", quantity = 1 }, { resource = "noel:chassis", quantity = 1 }]
+
+[[recipes]]
+id = "noel:assemble_car"
+duration_seconds = 1200
+inputs = [
+    { resource = "noel:bench", quantity = 1 },
+    { resource = "noel:chassis", quantity = 1 },
+    { resource = "noel:wheel", quantity = 4 },
+    { resource = "noel:shaft", quantity = 2 },
+]
+outputs = [{ resource = "noel:bench", quantity = 1 }, { resource = "noel:car", quantity = 1 }]

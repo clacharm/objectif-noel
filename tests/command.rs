@@ -1,6 +1,5 @@
-//! Vérification du calcul depuis la ligne de commande et la bibliothèque.
+//! Vérification du calcul depuis la ligne de commande.
 #![allow(clippy::unwrap_used)]
-use objectif_noel::{Requirements, top_requirements};
 use std::process::Command;
 
 #[test]
@@ -24,34 +23,6 @@ fn partial_inventory() {
     assert_eq!(
         String::from_utf8(output.stdout).unwrap(),
         "Corps à fabriquer : 5\nAxes à fabriquer : 7\nBois manquant : 5\n"
-    );
-}
-
-#[test]
-fn sufficient_inventory() {
-    assert_eq!(
-        top_requirements(3, 4, 0, 0, 0),
-        Requirements {
-            bodies: 0,
-            shafts: 0,
-            missing_wood: 0
-        }
-    );
-    assert_eq!(
-        top_requirements(4, 0, 5, 1, 4),
-        Requirements {
-            bodies: 0,
-            shafts: 3,
-            missing_wood: 0
-        }
-    );
-}
-
-#[test]
-fn large_order() {
-    assert_eq!(
-        top_requirements(u32::MAX, 0, 0, 0, 0).missing_wood,
-        3 * u64::from(u32::MAX)
     );
 }
 
@@ -97,4 +68,42 @@ fn workshop_runs_from_the_command_line() {
         short.ends_with("Order not finished: not enough stock\n"),
         "{short}"
     );
+}
+
+#[test]
+fn cars_are_ordered_after_the_tops() {
+    assert_eq!(
+        run(&["1", "1", "--bois", "12", "--run"]),
+        "Corps à fabriquer : 1\nAxes à fabriquer : 3\nRoues à fabriquer : 4\nChâssis à fabriquer : 1\nBois manquant : 0\n\n\
+         Toupies prêtes : 1\nVoitures prêtes : 1\nBois restant : 0\nTemps nécessaire : 1 h 50 min\n"
+    );
+}
+
+#[test]
+fn the_player_chooses_the_order_of_work() {
+    let usual = run(&["3", "--bois", "6", "--run"]);
+    assert!(usual.contains("Toupies prêtes : 0\n"), "{usual}");
+    for list in ["corps=2,axes=2", "bodies=2,shafts=2"] {
+        let chosen = run(&["3", "--bois", "6", "--run", "--ordre", list]);
+        assert!(chosen.contains("Toupies prêtes : 2\n"), "{chosen}");
+    }
+}
+
+#[test]
+fn a_wrong_order_of_work_is_refused() {
+    let fail = |list: &str| {
+        let output = Command::new(env!("CARGO_BIN_EXE_objectif-noel"))
+            .args(["3", "--bois", "9", "--run", "--ordre", list])
+            .env("LC_ALL", "fr_FR.UTF-8")
+            .output()
+            .unwrap();
+        assert!(!output.status.success());
+        String::from_utf8(output.stderr).unwrap()
+    };
+    assert_eq!(
+        fail("axes=2,axes=2"),
+        "Ordre de fabrication : seulement 3 à faire (axes)\n"
+    );
+    assert!(fail("sapins").contains("expected bodies"));
+    assert!(fail("axes=beaucoup").contains("beaucoup"));
 }
