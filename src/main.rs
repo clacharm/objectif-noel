@@ -1,31 +1,73 @@
-use clap::Parser;
-use objectif_noel::top_requirements;
+use std::process::ExitCode;
 
-/// Calcule les besoins nets pour une commande de toupies en bois.
-#[derive(Debug, Parser)]
+use clap::{Arg, ArgAction, CommandFactory, FromArgMatches, Parser};
+use objectif_noel::{texts, top_requirements};
+use sim_localization::requested_language;
+
+// Les textes de l'aide viennent de `locales/`, clés `help.<nom du champ>`.
+#[derive(Parser)]
 #[command(version)]
 struct Arguments {
-    /// Nombre de toupies demandées
-    #[arg(value_name = "COMMANDE")]
+    #[arg(value_name = "N")]
     demand: u32,
-    /// Toupies déjà prêtes
-    #[arg(long = "toupies", default_value_t = 0)]
+    #[arg(long, visible_alias = "toupies", value_name = "N", default_value_t = 0)]
     tops: u32,
-    /// Corps disponibles
-    #[arg(long = "corps", default_value_t = 0)]
+    #[arg(long, visible_alias = "corps", value_name = "N", default_value_t = 0)]
     bodies: u32,
-    /// Axes disponibles
-    #[arg(long = "axes", default_value_t = 0)]
+    #[arg(long, visible_alias = "axes", value_name = "N", default_value_t = 0)]
     shafts: u32,
-    /// Unités de bois disponibles
-    #[arg(long = "bois", default_value_t = 0)]
+    #[arg(long, visible_alias = "bois", value_name = "N", default_value_t = 0)]
     wood: u64,
+    #[arg(long, value_name = "CODE")]
+    lang: Option<String>,
 }
 
-fn main() {
-    let args = Arguments::parse();
-    let requirements = top_requirements(args.demand, args.tops, args.bodies, args.shafts, args.wood);
-    println!("Corps à fabriquer : {}", requirements.bodies);
-    println!("Axes à fabriquer : {}", requirements.shafts);
-    println!("Bois manquant : {}", requirements.missing_wood);
+/// Remplace les textes de l'aide par ceux de la langue choisie.
+fn localized(command: clap::Command, say: impl Fn(&str) -> String) -> clap::Command {
+    let template = format!(
+        "{{about}}\n\n{} {{usage}}\n\n{}\n{{positionals}}\n\n{}\n{{options}}",
+        say("help.usage"),
+        say("help.arguments"),
+        say("help.options")
+    );
+    command
+        .about(say("help.about"))
+        .help_template(template)
+        .disable_help_flag(true)
+        .disable_version_flag(true)
+        .arg(Arg::new("help").short('h').long("help").action(ArgAction::Help))
+        .arg(
+            Arg::new("version")
+                .short('V')
+                .long("version")
+                .action(ArgAction::Version),
+        )
+        .mut_args(|argument| {
+            let key = format!("help.{}", argument.get_id());
+            argument.help(say(&key))
+        })
+}
+
+fn main() -> ExitCode {
+    let texts = match texts::load() {
+        Ok(texts) => texts,
+        Err(error) => {
+            eprintln!("locales: {error}");
+            return ExitCode::FAILURE;
+        }
+    };
+    let request = requested_language(std::env::args(), |name| std::env::var(name).ok());
+    let language = texts.choose(&request);
+    let matches = localized(Arguments::command(), |key| texts.text(language, key, &[])).get_matches();
+    let args = Arguments::from_arg_matches(&matches).unwrap_or_else(|error| error.exit());
+    let needs = top_requirements(args.demand, args.tops, args.bodies, args.shafts, args.wood);
+    let lines: [(&str, &dyn std::fmt::Display); 3] = [
+        ("requirements.bodies", &needs.bodies),
+        ("requirements.shafts", &needs.shafts),
+        ("requirements.missing_wood", &needs.missing_wood),
+    ];
+    for (key, count) in lines {
+        println!("{}", texts.text(language, key, &[("count", count)]));
+    }
+    ExitCode::SUCCESS
 }

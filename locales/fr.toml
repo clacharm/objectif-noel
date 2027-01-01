@@ -1,0 +1,20 @@
+# Garder les clés à gauche et les {noms} entre accolades. Traduire le texte à droite.
+schema_version = 1
+locale = "fr"
+
+[messages]
+"help.about" = "Calcule les besoins nets pour une commande de toupies en bois."
+"help.demand" = "Nombre de toupies demandées"
+"help.tops" = "Toupies déjà prêtes"
+"help.bodies" = "Corps disponibles"
+"help.shafts" = "Axes disponibles"
+"help.wood" = "Unités de bois disponibles"
+"help.usage" = "Utilisation :"
+"help.arguments" = "Arguments :"
+"help.options" = "Options :"
+"help.lang" = "Langue des textes, par exemple fr ou en"
+"help.help" = "Afficher cette aide"
+"help.version" = "Afficher la version"
+"requirements.bodies" = "Corps à fabriquer : {count}"
+"requirements.shafts" = "Axes à fabriquer : {count}"
+"requirements.missing_wood" = "Bois manquant : {count}"

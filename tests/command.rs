@@ -1,4 +1,5 @@
-//! Vérification du calcul depuis la ligne de demand et la bibliothèque.
+//! Vérification du calcul depuis la ligne de commande et la bibliothèque.
+#![allow(clippy::unwrap_used)]
 use objectif_noel::{Requirements, top_requirements};
 use std::process::Command;
 
@@ -16,6 +17,7 @@ fn partial_inventory() {
             "--bois",
             "12",
         ])
+        .env("LC_ALL", "fr_FR.UTF-8")
         .output()
         .unwrap();
     assert!(output.status.success());
@@ -51,4 +53,34 @@ fn large_order() {
         top_requirements(u32::MAX, 0, 0, 0, 0).missing_wood,
         3 * u64::from(u32::MAX)
     );
+}
+
+fn run(arguments: &[&str]) -> String {
+    let output = Command::new(env!("CARGO_BIN_EXE_objectif-noel"))
+        .args(arguments)
+        .env("LC_ALL", "fr_FR.UTF-8")
+        .output()
+        .unwrap();
+    assert!(output.status.success());
+    String::from_utf8(output.stdout).unwrap()
+}
+
+#[test]
+fn option_changes_the_language() {
+    for language in ["en", "xx"] {
+        assert_eq!(
+            run(&[
+                "10", "--tops", "2", "--bodies", "3", "--shafts", "1", "--wood", "12", "--lang", language
+            ]),
+            "Bodies to make: 5\nShafts to make: 7\nMissing wood: 5\n"
+        );
+    }
+}
+
+#[test]
+fn help_is_translated() {
+    let french = run(&["--help"]);
+    assert!(french.contains("Utilisation :") && french.contains("Toupies déjà prêtes"));
+    assert!(!french.contains("help."), "{french}");
+    assert!(run(&["--lang=en", "--help"]).contains("Tops already finished"));
 }

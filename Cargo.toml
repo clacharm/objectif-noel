@@ -9,8 +9,8 @@ description = "Jeu de gestion industrielle du pôle Nord, du 26 décembre à la 
 publish = false
 
 [dependencies]
-clap = { version = "4", features = ["derive"] }
-thiserror = "2"
+clap = { version = "4", features = ["derive", "string"] }
+sim_localization = { git = "https://github.com/clacharm/moteur-commun", rev = "7b99f5ec1726dd8758e0a291a031b4d029082877" }
 
 [lints.rust]
 unsafe_code = "forbid"
