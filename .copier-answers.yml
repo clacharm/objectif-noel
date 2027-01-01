@@ -1,0 +1,12 @@
+# Écrit par Copier. Ne pas modifier : `uvx copier update` s'en sert.
+_commit: v1.1.0
+_src_path: ../modeles-projets
+apmp: false
+description: Jeu de gestion industrielle du pôle Nord, du 26 décembre à la tournée
+    suivante.
+forge: github
+langage: rust
+licence: aucune
+niveau: 3
+nom: objectif-noel
+projet: Objectif Noël

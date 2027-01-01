@@ -1,0 +1,26 @@
+[package]
+name = "objectif-noel"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.89"
+description = "Jeu de gestion industrielle du pôle Nord, du 26 décembre à la tournée suivante."
+# Jamais envoyé sur crates.io par accident. Retirer pour publier.
+publish = false
+
+[dependencies]
+clap = { version = "4", features = ["derive"] }
+thiserror = "2"
+
+[lints.rust]
+unsafe_code = "forbid"
+missing_debug_implementations = "warn"
+
+[lints.clippy]
+all = { level = "warn", priority = -1 }
+dbg_macro = "warn"
+todo = "warn"
+unwrap_used = "warn"
+
+[profile.release]
+# Un calcul qui déborde arrête le programme au lieu de donner un nombre faux.
+overflow-checks = true

@@ -1,0 +1,16 @@
+# Secrets et réglages de la machine
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+# Système et éditeurs
+.DS_Store
+.idea/
+.vscode/
+# Notes de travail locales
+CLAUDE.local.md
+.claude/settings.local.json
+.apmp/
+# Rust
+/target/
