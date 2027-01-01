@@ -196,7 +196,7 @@ dependencies = [
 [[package]]
 name = "sim_content"
 version = "0.1.0"
-source = "git+https://github.com/clacharm/simwright?rev=d8a60818abc0d314ee6201170a0f204f44ff0026#d8a60818abc0d314ee6201170a0f204f44ff0026"
+source = "git+https://github.com/clacharm/simwright?rev=7627fc4e23271cdac234561360b26b08a41df836#7627fc4e23271cdac234561360b26b08a41df836"
 dependencies = [
  "sim_core",
  "sim_industry",
@@ -208,12 +208,12 @@ dependencies = [
 [[package]]
 name = "sim_core"
 version = "0.1.0"
-source = "git+https://github.com/clacharm/simwright?rev=d8a60818abc0d314ee6201170a0f204f44ff0026#d8a60818abc0d314ee6201170a0f204f44ff0026"
+source = "git+https://github.com/clacharm/simwright?rev=7627fc4e23271cdac234561360b26b08a41df836#7627fc4e23271cdac234561360b26b08a41df836"
 
 [[package]]
 name = "sim_engine"
 version = "0.1.0"
-source = "git+https://github.com/clacharm/simwright?rev=d8a60818abc0d314ee6201170a0f204f44ff0026#d8a60818abc0d314ee6201170a0f204f44ff0026"
+source = "git+https://github.com/clacharm/simwright?rev=7627fc4e23271cdac234561360b26b08a41df836#7627fc4e23271cdac234561360b26b08a41df836"
 dependencies = [
  "sim_core",
  "sim_industry",
@@ -224,7 +224,7 @@ dependencies = [
 [[package]]
 name = "sim_industry"
 version = "0.1.0"
-source = "git+https://github.com/clacharm/simwright?rev=d8a60818abc0d314ee6201170a0f204f44ff0026#d8a60818abc0d314ee6201170a0f204f44ff0026"
+source = "git+https://github.com/clacharm/simwright?rev=7627fc4e23271cdac234561360b26b08a41df836#7627fc4e23271cdac234561360b26b08a41df836"
 dependencies = [
  "sim_core",
  "sim_resources",
@@ -234,7 +234,7 @@ dependencies = [
 [[package]]
 name = "sim_localization"
 version = "0.1.0"
-source = "git+https://github.com/clacharm/simwright?rev=d8a60818abc0d314ee6201170a0f204f44ff0026#d8a60818abc0d314ee6201170a0f204f44ff0026"
+source = "git+https://github.com/clacharm/simwright?rev=7627fc4e23271cdac234561360b26b08a41df836#7627fc4e23271cdac234561360b26b08a41df836"
 dependencies = [
  "toml",
 ]
@@ -242,12 +242,12 @@ dependencies = [
 [[package]]
 name = "sim_resources"
 version = "0.1.0"
-source = "git+https://github.com/clacharm/simwright?rev=d8a60818abc0d314ee6201170a0f204f44ff0026#d8a60818abc0d314ee6201170a0f204f44ff0026"
+source = "git+https://github.com/clacharm/simwright?rev=7627fc4e23271cdac234561360b26b08a41df836#7627fc4e23271cdac234561360b26b08a41df836"
 
 [[package]]
 name = "sim_units"
 version = "0.1.0"
-source = "git+https://github.com/clacharm/simwright?rev=d8a60818abc0d314ee6201170a0f204f44ff0026#d8a60818abc0d314ee6201170a0f204f44ff0026"
+source = "git+https://github.com/clacharm/simwright?rev=7627fc4e23271cdac234561360b26b08a41df836#7627fc4e23271cdac234561360b26b08a41df836"
 dependencies = [
  "sim_core",
 ]
@@ -255,7 +255,7 @@ dependencies = [
 [[package]]
 name = "simwright"
 version = "0.1.0"
-source = "git+https://github.com/clacharm/simwright?rev=d8a60818abc0d314ee6201170a0f204f44ff0026#d8a60818abc0d314ee6201170a0f204f44ff0026"
+source = "git+https://github.com/clacharm/simwright?rev=7627fc4e23271cdac234561360b26b08a41df836#7627fc4e23271cdac234561360b26b08a41df836"
 dependencies = [
  "sim_content",
  "sim_engine",
