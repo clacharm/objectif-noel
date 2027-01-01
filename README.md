@@ -74,6 +74,17 @@ This time, two tops are ready. The list takes `bodies`, `shafts`, `wheels`, `cha
 
 Recipes and durations are in [`content/workshop.toml`](content/workshop.toml). Change the file and build again: no code to touch.
 
+### Save and resume
+
+Pause with `--until`, in minutes from the start, and keep the game in a file with `--save`. An existing file is replaced.
+
+```bash
+cargo run --locked -- 1 --wood 180 --run --until 25 --save game.toml
+cargo run --locked -- --resume game.toml
+```
+
+The second command ends with the same result as a game that never stopped. A saved game keeps its order and its recipes, even if the content has changed since. A damaged file is refused.
+
 ## Languages
 
 The program speaks English and French. It follows the language of your system, or the `--lang` option:

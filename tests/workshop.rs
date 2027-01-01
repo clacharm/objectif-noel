@@ -2,8 +2,11 @@
 #![allow(clippy::unwrap_used)]
 
 use objectif_noel::requirements::{Article, Lot, Quantities, amount, requirements};
-use objectif_noel::workshop::{CONTENT, Error, Report, Stop, load, produce};
+use objectif_noel::workshop::{CONTENT, Error, Game, Report, Stop, load, produce};
+use simwright::content::Catalog;
+use simwright::engine::{Engine, SimDuration};
 use simwright::industry::Blocked;
+use simwright::persistence;
 use simwright::resources::Refusal;
 
 use Article::{Body, Car, Chassis, Shaft, Top, Wheel, Wood};
@@ -200,4 +203,75 @@ fn invalid_content_is_explained() {
         refused(CONTENT.replace("\"noel:car\", quantity = 1", "\"noel:car\", quantity = 2")),
         Error::Yield("noel:assemble_car")
     );
+}
+
+/// Une partie de deux toupies et une voiture, arrêtée à cette minute.
+fn paused(catalog: &Catalog, minute: u64) -> Game {
+    let demand = Quantities::from([(Top, 2), (Car, 1)]);
+    let mut game = Game::start(catalog, &demand, &Quantities::from([(Wood, 15)]), &[]).unwrap();
+    game.advance(Some(minute)).unwrap();
+    game
+}
+
+/// « Sauvegarde » de `docs/premiere-annee.md` : reprendre à tout moment donne le même bilan.
+#[test]
+fn a_saved_game_continues_exactly() {
+    let catalog = load(CONTENT).unwrap();
+    let mut whole = paused(&catalog, 0);
+    whole.advance(None).unwrap();
+    for minute in 0..=150 {
+        let game = paused(&catalog, minute);
+        let mut resumed = Game::load(&game.save(&catalog).unwrap(), &catalog).unwrap();
+        assert_eq!(resumed, game, "{minute}");
+        resumed.advance(None).unwrap();
+        assert_eq!(resumed, whole, "{minute}");
+    }
+    assert_eq!(whole.report(&catalog).unwrap().minutes, 140);
+}
+
+#[test]
+fn a_pause_is_not_a_shortage() {
+    let catalog = load(CONTENT).unwrap();
+    let mut game = paused(&catalog, 25);
+    let report = game.report(&catalog).unwrap();
+    assert_eq!((report.minutes, report.stopped), (25, Some(Stop::Paused)));
+    assert_eq!(game.advance(Some(24)), Err(Error::Past { now: 25 }));
+    game.advance(Some(140)).unwrap();
+    assert_eq!(game.report(&catalog).unwrap().stopped, None);
+}
+
+#[test]
+fn a_save_keeps_its_recipes_and_accepts_new_resources() {
+    let catalog = load(CONTENT).unwrap();
+    let saved = paused(&catalog, 25).save(&catalog).unwrap();
+    let richer = CONTENT.replace("duration_seconds = 1200", "duration_seconds = 60")
+        + "\n[[resources]]\nid = \"noel:axle_grease\"\nunit = \"pot\"\n";
+    let richer = load(&richer).unwrap();
+    let mut game = Game::load(&saved, &richer).unwrap();
+    game.advance(None).unwrap();
+    let report = game.report(&richer).unwrap();
+    assert_eq!((report.minutes, amount(&report.stock, Car)), (140, 1));
+}
+
+#[test]
+fn a_bad_save_is_refused() {
+    let catalog = load(CONTENT).unwrap();
+    let game = paused(&catalog, 25);
+    let saved = game.save(&catalog).unwrap();
+    let refused = |text: &str| Game::load(text, &catalog).unwrap_err();
+    assert!(matches!(refused(&saved[..saved.len() / 2]), Error::Save(_)));
+    assert!(matches!(refused("hello"), Error::Save(_)));
+
+    // Une sauvegarde du moteur sans état du jeu, ou d'un autre jeu.
+    let engine = Engine::new(SimDuration::from_secs(60).unwrap());
+    for state in ["", "player = \"Ada\""] {
+        let other = persistence::save(&engine, &catalog, state).unwrap();
+        assert!(matches!(refused(&other), Error::State(_)));
+    }
+    // L'état du jeu posé sur un moteur vide : ni entrepôt ni machines.
+    let state = persistence::load(&saved, &catalog).unwrap().application;
+    let mixed = persistence::save(&engine, &catalog, &state).unwrap();
+    assert_eq!(refused(&mixed), Error::State("unknown store".into()));
+    let future = persistence::save(&engine, &catalog, &state.replace("version = 1", "version = 2")).unwrap();
+    assert_eq!(refused(&future), Error::State("version 2".into()));
 }

@@ -4,13 +4,15 @@ Le projet indépendant [Simwright](https://github.com/clacharm/simwright/blob/ma
 
 ## Surface vérifiée en phase 1
 
-Le jeu déclare la seule dépendance `simwright`, à une révision fixée dans `Cargo.toml`. Pour connaître le moteur, lire son [guide d’utilisation](https://github.com/clacharm/simwright/blob/main/docs/USING.md) et son [index de l’API](https://github.com/clacharm/simwright/blob/main/docs/API.md), à la révision fixée dans `Cargo.toml`. Inutile de relire son code. Le jeu utilise `localization`, `content` et `engine` : `src/workshop.rs` prépare l’atelier, le moteur pilote les stocks et les machines. Le tour, la scie et l’établi sont des ressources que chaque recette prend puis rend.
+Le jeu déclare la seule dépendance `simwright`, à une révision fixée dans `Cargo.toml`. Pour connaître le moteur, lire son [guide d’utilisation](https://github.com/clacharm/simwright/blob/main/docs/USING.md) et son [index de l’API](https://github.com/clacharm/simwright/blob/main/docs/API.md), à la révision fixée dans `Cargo.toml`. Inutile de relire son code. Le jeu utilise `localization`, `content`, `engine` et `persistence` : `src/workshop.rs` prépare l’atelier, le moteur pilote les stocks et les machines. Le tour, la scie et l’établi sont des ressources que chaque recette prend puis rend.
 
-De la liste ci-dessous, sont livrés la réservation de A1 et les cycles de fabrication de A2. Restent notamment les besoins nets, l’usure, les lutins, les achats et la sauvegarde.
+De la liste ci-dessous, sont livrés la réservation de A1 et les cycles de fabrication de A2. Restent notamment les besoins nets, l’usure, les lutins, les achats et le rejeu du journal des commandes.
 
 Après clôture, submit exige une date future. Le rappel d’avance collecte les faits sans réentrer dans le moteur. Pour une observation à la minute, enregistrer une période de 60 secondes. Les fins de cycle seront des rendez-vous ponctuels du moteur industriel. Utiliser une seule horloge, même pour la tournée.
 
 **Ordre de fabrication.** Chaque lot du joueur est une machine du moteur, limitée par `set_cycles`. Le moteur sert les machines dans l’ordre de leur ajout : un poste libre prend le premier lot qui a ses pièces, et un lot qui attend laisse passer les suivants.
+
+**Sauvegarde.** `Game::save` confie le moteur à `persistence::save` et y joint l’état du jeu, en TOML versionné : entrepôt, machine de chaque lot, présence de voitures, date de la dernière pièce. `Game::load` refuse une version inconnue et un état qui ne correspond pas au moteur. Un test reprend une partie à chaque minute et compare avec la partie jouée d’une traite.
 
 ## Manques constatés avec le second jouet
 
