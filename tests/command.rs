@@ -84,3 +84,17 @@ fn help_is_translated() {
     assert!(!french.contains("help."), "{french}");
     assert!(run(&["--lang=en", "--help"]).contains("Tops already finished"));
 }
+
+#[test]
+fn workshop_runs_from_the_command_line() {
+    let done = run(&["1", "--bois", "180", "--run"]);
+    assert!(
+        done.ends_with("\nToupies prêtes : 1\nBois restant : 177\nTemps nécessaire : 0 h 40 min\n"),
+        "{done}"
+    );
+    let short = run(&["2", "--wood", "5", "--run", "--lang", "en"]);
+    assert!(
+        short.ends_with("Order not finished: not enough stock\n"),
+        "{short}"
+    );
+}

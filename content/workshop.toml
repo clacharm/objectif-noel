@@ -1,0 +1,49 @@
+# Atelier de départ. Une unité de bois est un bloc prêt à tourner.
+# Un poste (tour, établi) est une ressource : chaque recette le prend puis le rend.
+schema_version = 1
+
+[[resources]]
+id = "noel:wood"
+unit = "block"
+
+[[resources]]
+id = "noel:top_body"
+unit = "piece"
+
+[[resources]]
+id = "noel:shaft"
+unit = "piece"
+
+[[resources]]
+id = "noel:top"
+unit = "piece"
+
+[[resources]]
+id = "noel:lathe"
+unit = "station"
+
+[[resources]]
+id = "noel:bench"
+unit = "station"
+
+[[recipes]]
+id = "noel:turn_top_body"
+duration_seconds = 1200
+inputs = [{ resource = "noel:lathe", quantity = 1 }, { resource = "noel:wood", quantity = 2 }]
+outputs = [{ resource = "noel:lathe", quantity = 1 }, { resource = "noel:top_body", quantity = 1 }]
+
+[[recipes]]
+id = "noel:turn_shaft"
+duration_seconds = 600
+inputs = [{ resource = "noel:lathe", quantity = 1 }, { resource = "noel:wood", quantity = 1 }]
+outputs = [{ resource = "noel:lathe", quantity = 1 }, { resource = "noel:shaft", quantity = 1 }]
+
+[[recipes]]
+id = "noel:assemble_top"
+duration_seconds = 600
+inputs = [
+    { resource = "noel:bench", quantity = 1 },
+    { resource = "noel:top_body", quantity = 1 },
+    { resource = "noel:shaft", quantity = 1 },
+]
+outputs = [{ resource = "noel:bench", quantity = 1 }, { resource = "noel:top", quantity = 1 }]

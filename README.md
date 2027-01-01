@@ -6,7 +6,7 @@ On 26 December, you take charge of a workshop at the North Pole. What should you
 
 **Objectif Noël** ("Target: Christmas") is an industrial management game that runs from 26 December to the next Christmas delivery round. The title is provisional.
 
-**Status: early prototype, not playable yet.** The only program is a calculator of what the workshop must make for an order of wooden spinning tops. The first campaign is specified but not written.
+**Status: early prototype, not playable yet.** A command-line program computes what an order of wooden spinning tops needs, then simulates the workshop that makes them. The first campaign is specified but not written.
 
 ## Try the calculator
 
@@ -26,7 +26,29 @@ Shafts to make: 7
 Missing wood: 5
 ```
 
-Eight tops remain to be assembled, so the workshop must make 5 bodies and 7 shafts. A body takes two units of wood and a shaft takes one: 17 units in all, 5 more than the stock. The calculator only advises; it changes no stock.
+Eight tops remain to be assembled, so the workshop must make 5 bodies and 7 shafts. A body takes two units of wood and a shaft takes one: 17 units in all, 5 more than the stock. The calculation only advises; it changes no stock.
+
+### Run the workshop
+
+Add `--run` to simulate the work. One lathe turns the bodies and the shafts, and one bench assembles the tops:
+
+```bash
+cargo run --locked -- 1 --wood 180 --run
+```
+
+```text
+Bodies to make: 1
+Shafts to make: 1
+Missing wood: 0
+
+Tops ready: 1
+Wood left: 177
+Time needed: 0 h 40 min
+```
+
+If something runs out, the program says why it stopped. The lathe turns all the bodies before the shafts, so a shortage of wood can leave bodies without shafts. The workshop runs day and night for now: the elves and their hours are not simulated yet.
+
+Recipes and durations are in [`content/workshop.toml`](content/workshop.toml). Change the file and build again: no code to touch.
 
 ## Languages
 
@@ -41,13 +63,14 @@ Each language is one simple file in [`locales/`](locales). To add yours, see [ho
 ## Code
 
 - [`src/lib.rs`](src/lib.rs) holds the calculation, independent of any display.
+- [`src/workshop.rs`](src/workshop.rs) sets up the workshop and runs it with the engine.
 - [`src/texts.rs`](src/texts.rs) loads the language files.
 - [`src/main.rs`](src/main.rs) is the command-line program.
 - [`tests/command.rs`](tests/command.rs) covers the example above, surplus stock and very large orders.
 
 ## Shared engine
 
-Objectif Noël is built on [Simwright](https://github.com/clacharm/simwright), a simulation engine shared with [Deep Belt](https://github.com/clacharm/deep-belt). Today the game only uses its translations; the workshop simulation comes next. To work with the engine, read its [user guide](https://github.com/clacharm/simwright/blob/main/docs/USING.md).
+Objectif Noël is built on [Simwright](https://github.com/clacharm/simwright), a simulation engine shared with [Deep Belt](https://github.com/clacharm/deep-belt). The engine runs the clock, the stocks and the machines; the game brings its content and its rules. To work with the engine, read its [user guide](https://github.com/clacharm/simwright/blob/main/docs/USING.md).
 
 ## Design documents
 

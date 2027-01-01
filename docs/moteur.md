@@ -4,13 +4,9 @@ Le projet indépendant [Simwright](https://github.com/clacharm/simwright/blob/ma
 
 ## Surface vérifiée en phase 1
 
-Le jeu déclare la seule dépendance `simwright`, à une révision fixée dans `Cargo.toml`. Pour connaître le moteur, lire son [guide d’utilisation](https://github.com/clacharm/simwright/blob/main/docs/USING.md) et son [index de l’API](https://github.com/clacharm/simwright/blob/main/docs/API.md), à la révision fixée dans `Cargo.toml`. Inutile de relire son code. Il n’utilise encore que `localization`.
+Le jeu déclare la seule dépendance `simwright`, à une révision fixée dans `Cargo.toml`. Pour connaître le moteur, lire son [guide d’utilisation](https://github.com/clacharm/simwright/blob/main/docs/USING.md) et son [index de l’API](https://github.com/clacharm/simwright/blob/main/docs/API.md), à la révision fixée dans `Cargo.toml`. Inutile de relire son code. Le jeu utilise `localization`, `content` et `engine` : `src/workshop.rs` prépare l’atelier, le moteur pilote les stocks et les machines. Le tour et l’établi sont des ressources que chaque recette prend puis rend.
 
-| Source | Capacité actuelle | Usage possible |
-|---|---|---|
-| [sim_core](https://github.com/clacharm/simwright/blob/main/crates/sim_core/src/lib.rs) | SimTime, SimDuration, Sequence, Scheduler et phases | Dates en nanosecondes et durées positives. L’agenda appartient au moteur. |
-| [sim_engine](https://github.com/clacharm/simwright/blob/main/crates/sim_engine/src/lib.rs) | Engine::new, register, now, enabled, submit, run_until, pause, resume, step, drive, set_speed | Piloter la même simulation depuis la CLI et la vue. La borne de run_until est incluse. |
-| Command et Event dans sim_engine | SetEnabled uniquement. Tick, EnabledChanged et ScheduleExhausted en sortie | Tester une échéance périodique, traiter les erreurs et arrêter l’essai sur épuisement des séquences. |
+De la liste ci-dessous, sont livrés la réservation de A1 et les cycles de fabrication de A2. Restent notamment les besoins nets, l’usure, les lutins, les achats et la sauvegarde.
 
 Après clôture, submit exige une date future. Le rappel d’avance collecte les faits sans réentrer dans le moteur. Pour une observation à la minute, enregistrer une période de 60 secondes. Les fins de cycle seront des rendez-vous ponctuels du moteur industriel. Utiliser une seule horloge, même pour la tournée.
 
