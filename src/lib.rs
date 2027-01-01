@@ -1,5 +1,7 @@
 //! Calcul des besoins de l'atelier à partir du stock disponible.
 
+pub mod texts;
+
 /// Besoins nets pour un lot de toupies.
 #[derive(Debug, PartialEq, Eq)]
 pub struct Requirements {

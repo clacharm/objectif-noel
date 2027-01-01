@@ -1,0 +1,20 @@
+# Keep the keys on the left and the {names} in braces. Translate the text on the right.
+schema_version = 1
+locale = "en"
+
+[messages]
+"help.about" = "Computes the net requirements for an order of wooden tops."
+"help.demand" = "Number of tops ordered"
+"help.tops" = "Tops already finished"
+"help.bodies" = "Bodies in stock"
+"help.shafts" = "Shafts in stock"
+"help.wood" = "Units of wood in stock"
+"help.usage" = "Usage:"
+"help.arguments" = "Arguments:"
+"help.options" = "Options:"
+"help.lang" = "Language of the texts, such as en or fr"
+"help.help" = "Show this help"
+"help.version" = "Show the version"
+"requirements.bodies" = "Bodies to make: {count}"
+"requirements.shafts" = "Shafts to make: {count}"
+"requirements.missing_wood" = "Missing wood: {count}"
