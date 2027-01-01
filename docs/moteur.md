@@ -1,15 +1,15 @@
 # Contrat entre Objectif Noël et Moteur_commun
 
-Le projet indépendant [Moteur_commun](../../Moteur_commun/README.md) fournit la simulation générique en bibliothèque Rust. Le nom simulation-engine désigne ce projet dans les directives. [Architecture du jeu](architecture.md) · [Feuille de route moteur](../../Moteur_commun/docs/specifications.md)
+Le projet indépendant [Moteur_commun](https://github.com/clacharm/moteur-commun/blob/main/README.md) fournit la simulation générique en bibliothèque Rust. Le nom simulation-engine désigne ce projet dans les directives. [Architecture du jeu](architecture.md) · [Feuille de route moteur](https://github.com/clacharm/moteur-commun/blob/main/docs/specifications.md)
 
 ## Surface vérifiée en phase 1
 
-Le [workspace](../../Moteur_commun/Cargo.toml) contient deux bibliothèques. Le prototype Noël ne les importe pas encore. Pour le premier essai local, référencer `../Moteur_commun/crates/sim_engine` dans Cargo et documenter la révision testée. Prévoir un checkout voisin identique en CI avant de rendre cette dépendance obligatoire.
+Le [workspace](https://github.com/clacharm/moteur-commun/blob/main/Cargo.toml) contient deux bibliothèques. Le prototype Noël ne les importe pas encore. Pour le premier essai local, référencer `../Moteur_commun/crates/sim_engine` dans Cargo et documenter la révision testée. Prévoir un checkout voisin identique en CI avant de rendre cette dépendance obligatoire.
 
 | Source | Capacité actuelle | Usage possible |
 |---|---|---|
-| [sim_core](../../Moteur_commun/crates/sim_core/src/lib.rs) | SimTime, SimDuration, Sequence, Scheduler et phases | Dates en nanosecondes et durées positives. L’agenda appartient au moteur. |
-| [sim_engine](../../Moteur_commun/crates/sim_engine/src/lib.rs) | Engine::new, register, now, enabled, submit, run_until, pause, resume, step, drive, set_speed | Piloter la même simulation depuis la CLI et la vue. La borne de run_until est incluse. |
+| [sim_core](https://github.com/clacharm/moteur-commun/blob/main/crates/sim_core/src/lib.rs) | SimTime, SimDuration, Sequence, Scheduler et phases | Dates en nanosecondes et durées positives. L’agenda appartient au moteur. |
+| [sim_engine](https://github.com/clacharm/moteur-commun/blob/main/crates/sim_engine/src/lib.rs) | Engine::new, register, now, enabled, submit, run_until, pause, resume, step, drive, set_speed | Piloter la même simulation depuis la CLI et la vue. La borne de run_until est incluse. |
 | Command et Event dans sim_engine | SetEnabled uniquement. Tick, EnabledChanged et ScheduleExhausted en sortie | Tester une échéance périodique, traiter les erreurs et arrêter l’essai sur épuisement des séquences. |
 
 Après clôture, submit exige une date future. Le rappel d’avance collecte les faits sans réentrer dans le moteur. Pour une observation à la minute, enregistrer une période de 60 secondes. Les fins de cycle seront des rendez-vous ponctuels du moteur industriel. Utiliser une seule horloge, même pour la tournée.

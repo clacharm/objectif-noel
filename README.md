@@ -15,28 +15,39 @@ You need Rust 1.89 or later. For an order of ten tops, with some stock already o
 ```bash
 git clone https://github.com/clacharm/objectif-noel.git
 cd objectif-noel
-cargo run --locked -- 10 --toupies 2 --corps 3 --axes 1 --bois 12
+cargo run --locked -- 10 --tops 2 --bodies 3 --shafts 1 --wood 12
 ```
 
-The options are in French: `--toupies` is finished tops, `--corps` bodies, `--axes` shafts and `--bois` units of wood. So is the answer:
+The answer, in English:
 
 ```text
-Corps à fabriquer : 5
-Axes à fabriquer : 7
-Bois manquant : 5
+Bodies to make: 5
+Shafts to make: 7
+Missing wood: 5
 ```
 
 Eight tops remain to be assembled, so the workshop must make 5 bodies and 7 shafts. A body takes two units of wood and a shaft takes one: 17 units in all, 5 more than the stock. The calculator only advises; it changes no stock.
 
+## Languages
+
+The program speaks English and French. It follows the language of your system, or the `--lang` option:
+
+```bash
+cargo run --locked -- 10 --lang fr
+```
+
+Each language is one simple file in [`locales/`](locales). To add yours, see [how to translate](CONTRIBUTING.md#translate). Some error messages about the command line itself are always in English.
+
 ## Code
 
 - [`src/lib.rs`](src/lib.rs) holds the calculation, independent of any display.
+- [`src/texts.rs`](src/texts.rs) loads the language files.
 - [`src/main.rs`](src/main.rs) is the command-line program.
 - [`tests/command.rs`](tests/command.rs) covers the example above, surplus stock and very large orders.
 
 ## Shared engine
 
-Objectif Noël will run on [Moteur commun](https://github.com/clacharm/moteur-commun), a simulation engine shared with [Deep Belt](https://github.com/clacharm/deep-belt). The two are not connected yet.
+Objectif Noël will run on [Moteur commun](https://github.com/clacharm/moteur-commun), a simulation engine shared with [Deep Belt](https://github.com/clacharm/deep-belt). The game already uses its translation library; the simulation itself is not connected yet.
 
 ## Design documents
 
