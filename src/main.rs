@@ -105,26 +105,7 @@ fn explain(texts: &Translations, language: &str, error: &Failure) -> String {
         Failure::Game(error) => error,
         Failure::File(path, error) => return format!("{}: {error}", path.display()),
     };
-    match error {
-        Error::TooMany { article, needed } => {
-            let name = texts.text(language, article.key(), &[]);
-            texts.text(
-                language,
-                "order.too_many",
-                &[("article", &name), ("needed", needed)],
-            )
-        }
-        Error::Past { now } => texts.text(language, "workshop.past", &[("now", now)]),
-        Error::Save(error) => texts.text(language, error.key(), &[]),
-        // La cause exacte aide à signaler le problème.
-        Error::State(problem) => {
-            format!(
-                "{}\n{problem}",
-                texts.text(language, "persistence.error.invalid", &[])
-            )
-        }
-        _ => error.to_string(),
-    }
+    error.explain(texts, language)
 }
 
 fn main() -> ExitCode {

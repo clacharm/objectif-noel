@@ -27,7 +27,7 @@ Commencer par des modules dans la bibliothèque du jeu. Extraire une bibliothèq
 | C · Catalogue | Définitions immuables résolues, traductions et références aux médias. |
 | D · Scénarios et campagnes | Assemble les paquets, applique les surcharges locales et prépare les commandes initiales. Une campagne décide du passage entre scénarios. |
 | État de partie | Une session associe moteur, catalogue partagé et état propre à Noël, dont lettres ouvertes, attributions et étape de campagne. Chaque quantité a un seul propriétaire. |
-| E · Rendu | Bevy envisagé en client facultatif. Projette positions et files à partir de lectures. |
+| E · Rendu | Fenêtre egui dans `window/`, programme à part. Bevy envisagé quand il y aura une scène à dessiner. Projette positions et files à partir de lectures. |
 | F · Interface | Le bureau de poste et les tableaux expliquent les écarts et présentent les refus de commande. |
 | Entrées | Clavier, souris et CLI traduisent les intentions en demandes datées via la même session. Aucun accès direct aux stocks. |
 | G · Outils | Éditeurs, validation, essais accélérés et analyse utilisent les mêmes bibliothèques que le jeu. |

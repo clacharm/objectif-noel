@@ -1,8 +1,11 @@
 //! Le calcul des besoins, l'atelier simulé, et leur accord.
 #![allow(clippy::unwrap_used)]
 
+use std::num::NonZeroU32;
+use std::time::Duration;
+
 use objectif_noel::requirements::{Article, Lot, Quantities, amount, requirements};
-use objectif_noel::workshop::{CONTENT, Error, Game, Report, Stop, load, produce};
+use objectif_noel::workshop::{CONTENT, Error, Game, Progress, Report, Station, Stop, load, produce};
 use simwright::content::Catalog;
 use simwright::engine::{Engine, SimDuration};
 use simwright::industry::Blocked;
@@ -219,7 +222,7 @@ fn a_saved_game_continues_exactly() {
     let catalog = load(CONTENT).unwrap();
     let mut whole = paused(&catalog, 0);
     whole.advance(None).unwrap();
-    for minute in 0..=150 {
+    for minute in 0..=140 {
         let game = paused(&catalog, minute);
         let mut resumed = Game::load(&game.save(&catalog).unwrap(), &catalog).unwrap();
         assert_eq!(resumed, game, "{minute}");
@@ -227,6 +230,11 @@ fn a_saved_game_continues_exactly() {
         assert_eq!(resumed, whole, "{minute}");
     }
     assert_eq!(whole.report(&catalog).unwrap().minutes, 140);
+    // La fin est la dernière pièce, pas la fin de l'année. Après, rien ne bouge.
+    assert_eq!(whole.seconds(), 140 * 60);
+    let mut late = paused(&catalog, 150);
+    late.advance(None).unwrap();
+    assert_eq!(late.seconds(), 150 * 60);
 }
 
 #[test]
@@ -272,6 +280,69 @@ fn a_bad_save_is_refused() {
     let state = persistence::load(&saved, &catalog).unwrap().application;
     let mixed = persistence::save(&engine, &catalog, &state).unwrap();
     assert_eq!(refused(&mixed), Error::State("unknown store".into()));
-    let future = persistence::save(&engine, &catalog, &state.replace("version = 1", "version = 2")).unwrap();
-    assert_eq!(refused(&future), Error::State("version 2".into()));
+    let future = persistence::save(&engine, &catalog, &state.replace("version = 2", "version = 3")).unwrap();
+    assert_eq!(refused(&future), Error::State("version 3".into()));
+}
+
+#[test]
+fn a_game_that_has_not_started_is_in_progress() {
+    let catalog = load(CONTENT).unwrap();
+    let game = Game::start(
+        &catalog,
+        &Quantities::from([(Top, 1)]),
+        &Quantities::from([(Wood, 3)]),
+        &[],
+    );
+    assert_eq!(
+        game.unwrap().report(&catalog).unwrap().stopped,
+        Some(Stop::Paused)
+    );
+}
+
+#[test]
+fn lots_show_what_happens() {
+    let catalog = load(CONTENT).unwrap();
+    let demand = Quantities::from([(Top, 2), (Car, 1)]);
+    let list = order("tops,shafts=1,bodies");
+    let mut game = Game::start(&catalog, &demand, &Quantities::from([(Wood, 15)]), &list).unwrap();
+    game.advance(Some(20)).unwrap();
+    let lots = game.lots(&catalog).unwrap();
+    let seen: Vec<_> = lots
+        .iter()
+        .map(|lot| (lot.article, lot.made, lot.planned, lot.progress))
+        .collect();
+    // À 20 minutes : un axe est fait, le premier corps est à moitié, la scie a fini.
+    assert_eq!(
+        seen,
+        [
+            (Top, 0, 2, Progress::WaitsForArticle(Body)),
+            (Shaft, 1, 1, Progress::Done),
+            (Body, 0, 2, Progress::Working { permille: 500 }),
+            (Shaft, 0, 3, Progress::WaitsForStation(Station::Lathe)),
+            (Wheel, 0, 4, Progress::WaitsForStation(Station::Lathe)),
+            (Chassis, 1, 1, Progress::Done),
+            (Car, 0, 1, Progress::WaitsForArticle(Shaft)),
+        ]
+    );
+    assert_eq!(lots[5].station, Some(Station::Saw));
+}
+
+/// La fenêtre avance par petits pas : même bilan que d'une traite.
+#[test]
+fn playing_step_by_step_gives_the_same_result() {
+    let catalog = load(CONTENT).unwrap();
+    let mut whole = paused(&catalog, 0);
+    whole.advance(None).unwrap();
+    let mut played = paused(&catalog, 0);
+    let mut steps = 0;
+    while played.in_progress() {
+        played.play(Duration::from_millis(17), NonZeroU32::new(5).unwrap());
+        steps += 1;
+        assert!(steps < 10_000);
+    }
+    assert_eq!(played.report(&catalog).unwrap(), whole.report(&catalog).unwrap());
+    assert_eq!(played.lots(&catalog).unwrap(), whole.lots(&catalog).unwrap());
+    let end = played.seconds();
+    played.play(Duration::from_secs(1), NonZeroU32::MIN);
+    assert_eq!(played.seconds(), end);
 }
