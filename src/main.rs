@@ -1,6 +1,7 @@
 use std::process::ExitCode;
 
 use clap::{Arg, ArgAction, CommandFactory, FromArgMatches, Parser};
+use objectif_noel::workshop::{self, Stock};
 use objectif_noel::{texts, top_requirements};
 use simwright::localization::requested_language;
 
@@ -18,6 +19,8 @@ struct Arguments {
     shafts: u32,
     #[arg(long, visible_alias = "bois", value_name = "N", default_value_t = 0)]
     wood: u64,
+    #[arg(long)]
+    run: bool,
     #[arg(long, value_name = "CODE")]
     lang: Option<String>,
 }
@@ -68,6 +71,48 @@ fn main() -> ExitCode {
     ];
     for (key, count) in lines {
         println!("{}", texts.text(language, key, &[("count", count)]));
+    }
+    if !args.run {
+        return ExitCode::SUCCESS;
+    }
+
+    let stock = Stock {
+        tops: args.tops,
+        bodies: args.bodies,
+        shafts: args.shafts,
+        wood: args.wood,
+    };
+    let report = match workshop::produce(workshop::CONTENT, args.demand, stock) {
+        Ok(report) => report,
+        Err(error) => {
+            eprintln!("{error}");
+            return ExitCode::FAILURE;
+        }
+    };
+    let (hours, minutes) = (report.minutes / 60, report.minutes % 60);
+    println!();
+    println!(
+        "{}",
+        texts.text(language, "workshop.tops", &[("count", &report.tops)])
+    );
+    println!(
+        "{}",
+        texts.text(language, "workshop.wood", &[("count", &report.wood)])
+    );
+    println!(
+        "{}",
+        texts.text(
+            language,
+            "workshop.time",
+            &[("hours", &hours), ("minutes", &minutes)]
+        )
+    );
+    if let Some(stop) = report.stopped {
+        let reason = texts.text(language, stop.key(), &[]);
+        println!(
+            "{}",
+            texts.text(language, "workshop.stopped", &[("reason", &reason)])
+        );
     }
     ExitCode::SUCCESS
 }
