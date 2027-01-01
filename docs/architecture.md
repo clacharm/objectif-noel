@@ -22,7 +22,7 @@ Commencer par des modules dans la bibliothèque du jeu. Extraire une bibliothèq
 
 | Couche | Rôle et limites |
 |---|---|
-| A · Moteur indépendant | Dépendance Rust `sim_engine` de Moteur_commun. Possède l’état générique, les engagements et le temps. Aucun identifiant de jouet dans le moteur. |
+| A · Moteur indépendant | Dépendance Rust `sim_engine` de Simwright. Possède l’état générique, les engagements et le temps. Aucun identifiant de jouet dans le moteur. |
 | B · Extension Noël | Calendrier festif, interprétation des lettres, adéquation cadeau–souhait et bilan. Lit les faits publiés et demande des changements au moteur. |
 | C · Catalogue | Définitions immuables résolues, traductions et références aux médias. |
 | D · Scénarios et campagnes | Assemble les paquets, applique les surcharges locales et prépare les commandes initiales. Une campagne décide du passage entre scénarios. |

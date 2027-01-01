@@ -45,4 +45,4 @@ Sélectionner une voiture ouvre sa déclaration de pièces, puis un clic sur une
 
 Titre à choisir parmi les pistes initiales, dont *Lutin & Cie*, *Pôle Nord SA* et *Objectif 24 décembre*. Tester la durée d’une année et le degré de délégation souhaité avant de fixer le rythme.
 
-Le moteur physique sera issu de [Moteur_commun](moteur.md). Le choix du moteur de rendu 3D reste ouvert.
+Le moteur physique sera issu de [Simwright](moteur.md). Le choix du moteur de rendu 3D reste ouvert.

@@ -47,7 +47,7 @@ Each language is one simple file in [`locales/`](locales). To add yours, see [ho
 
 ## Shared engine
 
-Objectif Noël will run on [Moteur commun](https://github.com/clacharm/moteur-commun), a simulation engine shared with [Deep Belt](https://github.com/clacharm/deep-belt). The game already uses its translation library; the simulation itself is not connected yet.
+Objectif Noël is built on [Simwright](https://github.com/clacharm/simwright), a simulation engine shared with [Deep Belt](https://github.com/clacharm/deep-belt). Today the game only uses its translations; the workshop simulation comes next. To work with the engine, read its [user guide](https://github.com/clacharm/simwright/blob/main/docs/USING.md).
 
 ## Design documents
 

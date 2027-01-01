@@ -38,4 +38,4 @@ allow-wildcard-paths = true
 [sources]
 unknown-registry = "deny"
 unknown-git = "deny"
-allow-git = ["https://github.com/clacharm/moteur-commun"]
+allow-git = ["https://github.com/clacharm/simwright"]

@@ -10,7 +10,7 @@ publish = false
 
 [dependencies]
 clap = { version = "4", features = ["derive", "string"] }
-sim_localization = { git = "https://github.com/clacharm/moteur-commun", rev = "7b99f5ec1726dd8758e0a291a031b4d029082877" }
+simwright = { git = "https://github.com/clacharm/simwright", rev = "a322206047878bf11496539b5d32b1e2d910888d" }
 
 [lints.rust]
 unsafe_code = "forbid"
